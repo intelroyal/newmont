@@ -19,6 +19,8 @@ body{margin:0;background:linear-gradient(180deg,var(--bg0),var(--bg1) 40%,var(--
 .lang-switch{display:flex;gap:6px;}
 .lang-switch button{border:1px solid #000;background:#000;color:var(--yellow1);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;}
 .lang-switch button.active{background:var(--yellow1);color:#000;}
+.index-link{border:1px solid #000;background:#000;color:var(--yellow1);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;text-decoration:none;}
+.index-link:hover{background:var(--yellow2);color:#000;}
 header{padding:30px 0 10px;}
 h1{font-size:34px;font-weight:800;margin:0 0 6px;background:linear-gradient(90deg,var(--yellow1),var(--yellow2));-webkit-background-clip:text;background-clip:text;color:transparent;}
 .subtitle{color:var(--gray);font-size:14.5px;margin:0 0 4px;}
@@ -77,10 +79,13 @@ footer{margin-top:50px;border-top:1px solid var(--yellow-dim);padding-top:16px;c
 <div id="container">
   <div class="top-bar">
     <span id="topbarLabel">RISK INTELLIGENCE UPDATE · INTERNAL USE</span>
-    <div class="lang-switch">
-      <button data-lang="pt" class="active">PT</button>
-      <button data-lang="en">EN</button>
-      <button data-lang="es">ES</button>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div class="lang-switch">
+        <button data-lang="pt" class="active">PT</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="es">ES</button>
+      </div>
+      <a class="index-link" href="index.html">⌂ Index</a>
     </div>
   </div>
 
