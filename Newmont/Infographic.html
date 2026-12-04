@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Newmont Argentina — Risk Intelligence Update</title>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --bg0:#000; --bg1:#0a0a0a; --bg2:#141414; --bg3:#1d1d1d;
+  --yellow1:#FFD400; --yellow2:#E6B800; --yellow3:#8f7200; --yellow-dim:#3a3000;
+  --white:#fff; --gray:#b9b9b9;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:linear-gradient(180deg,var(--bg0),var(--bg1) 40%,var(--bg0));color:var(--white);font-family:'Segoe UI',Arial,sans-serif;line-height:1.5;}
+#container{max-width:1180px;margin:0 auto;padding:0 20px 60px;}
+.top-bar{background:var(--yellow1);color:#000;padding:8px 20px;font-weight:800;letter-spacing:1px;font-size:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.lang-switch{display:flex;gap:6px;}
+.lang-switch button{border:1px solid #000;background:#000;color:var(--yellow1);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;}
+.lang-switch button.active{background:var(--yellow1);color:#000;}
+header{padding:30px 0 10px;}
+h1{font-size:34px;font-weight:800;margin:0 0 6px;background:linear-gradient(90deg,var(--yellow1),var(--yellow2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.subtitle{color:var(--gray);font-size:14.5px;margin:0 0 4px;}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+.meta span{background:var(--bg2);border:1px solid var(--yellow3);border-radius:8px;padding:6px 12px;font-size:12.5px;color:var(--gray);}
+.meta b{color:var(--yellow1);}
+.keytake{background:var(--bg3);border:1px solid var(--yellow1);border-radius:10px;padding:16px 20px;margin-top:18px;}
+.keytake h3{margin:0 0 8px;color:var(--yellow1);font-size:15px;}
+.keytake ul{margin:0;padding-left:18px;font-size:13.5px;}
+.keytake li{margin-bottom:6px;}
+.labels{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.labels span{background:var(--bg2);border:1px solid var(--yellow3);border-radius:6px;padding:3px 9px;font-size:11.5px;color:var(--gray);}
+.labels b{color:var(--yellow1);}
+/* INDEX */
+#index{background:var(--bg2);border:1px solid var(--yellow3);border-radius:12px;padding:18px 22px;margin-top:22px;}
+#index h3{margin:0 0 10px;color:var(--yellow1);font-size:15px;}
+#index ol{columns:2;column-gap:30px;margin:0;padding-left:20px;font-size:13px;}
+#index li{margin-bottom:7px;}
+#index a{color:var(--white);text-decoration:none;border-bottom:1px dotted var(--yellow3);}
+#index a:hover{color:var(--yellow1);}
+.back-to-index{display:inline-block;margin-top:4px;font-size:11.5px;color:var(--yellow1);text-decoration:none;border:1px solid var(--yellow3);padding:3px 10px;border-radius:6px;}
+section{margin-top:46px;scroll-margin-top:20px;}
+.section-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:18px;}
+.section-num{font-size:44px;font-weight:800;color:var(--yellow-dim);-webkit-text-stroke:1px var(--yellow2);line-height:1;}
+.section-head h2{margin:0 0 4px;font-size:24px;color:var(--yellow1);}
+.section-head p{margin:0;color:var(--gray);font-size:13.5px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.card{background:var(--bg2);border:1px solid var(--yellow3);border-radius:12px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.5);}
+.card h3{color:var(--yellow1);margin:0 0 12px;font-size:15.5px;border-bottom:1px solid var(--yellow-dim);padding-bottom:8px;}
+.card ul{margin:0;padding-left:18px;font-size:13.3px;color:var(--white);}
+.card li{margin-bottom:8px;}
+.card li::marker{color:var(--yellow1);}
+.callout{border-left:4px solid var(--yellow1);background:var(--bg3);padding:14px 18px;border-radius:8px;font-size:13.3px;margin-top:14px;}
+table{width:100%;border-collapse:collapse;font-size:12.4px;margin-top:10px;}
+th{background:var(--yellow-dim);color:var(--yellow1);text-align:left;padding:8px;border:1px solid var(--yellow3);}
+td{padding:8px;border:1px solid #2a2a2a;color:var(--white);}
+tr:nth-child(even) td{background:#111;}
+.badge-alto{color:#000;background:var(--yellow1);font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px;}
+.badge-medio{color:var(--yellow1);background:#2a2300;font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px;border:1px solid var(--yellow3);}
+.confianca{font-size:11px;color:#888;}
+.flow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+.flow div{flex:1;min-width:150px;background:var(--bg3);border:1px solid var(--yellow3);border-radius:10px;padding:12px;text-align:center;font-size:12.3px;}
+.flow .n{color:var(--yellow1);font-weight:800;display:block;font-size:18px;}
+.chart-box{background:var(--bg3);border:1px solid var(--yellow3);border-radius:10px;padding:10px;margin-top:14px;}
+.icon-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+.icon-card{flex:1;min-width:120px;text-align:center;background:var(--bg3);border:1px solid var(--yellow3);border-radius:10px;padding:14px 8px;}
+.icon-card .ic{font-size:30px;display:block;margin-bottom:6px;}
+.icon-card .tx{font-size:11.5px;color:var(--gray);}
+.img-note{font-size:11.5px;color:#888;margin-top:8px;}
+footer{margin-top:50px;border-top:1px solid var(--yellow-dim);padding-top:16px;color:#888;font-size:11.5px;}
+@media(max-width:768px){.grid2,.grid3{grid-template-columns:1fr;}h1{font-size:24px;}#index ol{columns:1;}}
+</style>
+</head>
+<body>
+<div id="container">
+  <div class="top-bar">
+    <span id="topbarLabel">RISK INTELLIGENCE UPDATE · INTERNAL USE</span>
+    <div class="lang-switch">
+      <button data-lang="pt" class="active">PT</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="es">ES</button>
+    </div>
+  </div>
+
+  <header>
+    <h1 id="h1"></h1>
+    <p class="subtitle" id="subtitle"></p>
+    <div class="meta" id="metaBox"></div>
+    <div class="keytake">
+      <h3 id="ktTitle"></h3>
+      <ul id="ktList"></ul>
+    </div>
+    <div class="labels" id="labelsBox"></div>
+
+    <div id="index">
+      <h3 id="idxTitle"></h3>
+      <ol id="idxList"></ol>
+    </div>
+  </header>
+
+  <!-- SEÇÃO 1 -->
+  <section id="s1">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <div><h2 id="s1h"></h2><p id="s1p"></p></div>
+    </div>
+    <div class="card">
+      <table><tbody id="s1table"></tbody></table>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 2 -->
+  <section id="s2">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div><h2 id="s2h"></h2><p id="s2p"></p></div>
+    </div>
+
+    <div class="card">
+      <h3 id="s21h"></h3>
+      <div class="chart-box"><div id="chartHomicidios"></div></div>
+      <table><thead><tr id="s21thead"></tr></thead><tbody id="s21table"></tbody></table>
+      <p class="confianca" id="s21conf"></p>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s22h"></h3>
+      <div class="chart-box"><div id="chartZonaNorte"></div></div>
+      <table><thead><tr id="s22thead"></tr></thead><tbody id="s22table"></tbody></table>
+      <div class="callout" id="s22call"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s23h"></h3>
+      <p id="s23p" style="font-size:13px;"></p>
+      <div class="chart-box"><div id="chartBairros"></div></div>
+      <p class="confianca" id="s23conf"></p>
+      <div class="callout" id="s23call"></div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px;">
+      <div class="card">
+        <h3 id="s24h"></h3>
+        <div class="flow" id="s24flow"></div>
+        <p class="confianca" id="s24conf"></p>
+        <div class="callout" id="s24call"></div>
+      </div>
+      <div class="card">
+        <h3 id="s25h"></h3>
+        <div class="flow" id="s25flow"></div>
+        <p class="confianca" id="s25conf"></p>
+        <div class="callout" id="s25call"></div>
+      </div>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 3 -->
+  <section id="s3">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div><h2 id="s3h"></h2><p id="s3p"></p></div>
+    </div>
+    <div class="card">
+      <table><thead><tr id="s3thead"></tr></thead><tbody id="s3table"></tbody></table>
+      <div class="callout" id="s3call"></div>
+    </div>
+    <div class="card" style="margin-top:18px;border:1px solid var(--yellow1);">
+      <h3 id="s3robh"></h3>
+      <ul id="s3roblist"></ul>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 4 -->
+  <section id="s4">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div><h2 id="s4h"></h2><p id="s4p"></p></div>
+    </div>
+    <div class="icon-row" id="s4icons"></div>
+    <div class="card" style="margin-top:14px;">
+      <h3 id="s41h"></h3>
+      <table><thead><tr id="s41thead"></tr></thead><tbody id="s41table"></tbody></table>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s42h"></h3>
+      <table><thead><tr id="s42thead"></tr></thead><tbody id="s42table"></tbody></table>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 5 -->
+  <section id="s5">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <div><h2 id="s5h"></h2><p id="s5p"></p></div>
+    </div>
+    <div class="card">
+      <h3 id="s51h"></h3>
+      <div class="chart-box"><div id="chartEventos"></div></div>
+      <table><thead><tr id="s51thead"></tr></thead><tbody id="s51table"></tbody></table>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s52h"></h3>
+      <table><thead><tr id="s52thead"></tr></thead><tbody id="s52table"></tbody></table>
+      <div class="callout" id="s52call"></div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s53h"></h3>
+      <table><thead><tr id="s53thead"></tr></thead><tbody id="s53table"></tbody></table>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 6 -->
+  <section id="s6">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <div><h2 id="s6h"></h2><p id="s6p"></p></div>
+    </div>
+    <div class="card">
+      <div class="chart-box"><div id="chartRisco"></div></div>
+      <table><thead><tr id="s6thead"></tr></thead><tbody id="s6table"></tbody></table>
+      <div class="callout" id="s6call"></div>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 7 -->
+  <section id="s7">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <div><h2 id="s7h"></h2><p id="s7p"></p></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="s71h"></h3>
+        <ul id="s71list"></ul>
+      </div>
+      <div class="card">
+        <h3 id="s72h"></h3>
+        <ul id="s72list"></ul>
+        <h3 style="margin-top:18px;" id="s73h"></h3>
+        <table><thead><tr id="s73thead"></tr></thead><tbody id="s73table"></tbody></table>
+      </div>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 8 -->
+  <section id="s8">
+    <div class="section-head">
+      <span class="section-num">08</span>
+      <div><h2 id="s8h"></h2><p id="s8p"></p></div>
+    </div>
+    <div class="card">
+      <h3 id="s81h"></h3>
+      <table><thead><tr id="s81thead"></tr></thead><tbody id="s81table"></tbody></table>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h3 id="s82h"></h3>
+      <table><thead><tr id="s82thead"></tr></thead><tbody id="s82table"></tbody></table>
+      <div class="callout" id="s82call"></div>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+
+  <!-- SEÇÃO 9 -->
+  <section id="s9">
+    <div class="section-head">
+      <span class="section-num">09</span>
+      <div><h2 id="s9h"></h2><p id="s9p"></p></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="s9trh"></h3>
+        <ul id="s9trlist"></ul>
+      </div>
+      <div class="card">
+        <h3 id="s9oih"></h3>
+        <ul id="s9oilist"></ul>
+        <div class="callout" id="s9call"></div>
+      </div>
+    </div>
+    <a class="back-to-index" href="#index" data-i18n-href></a>
+  </section>
+</div>
+
+<footer style="max-width:1180px;margin:40px auto 0;padding:0 20px;">
+  <p id="footSources"></p>
+  <p style="margin-top:10px;" id="footMeta"></p>
+</footer>
+
+<script>
+const T = {
+pt:{
+  topbar:"ATUALIZAÇÃO DE INTELIGÊNCIA DE RISCO · USO INTERNO CORPORATIVO",
+  h1:"Programa de Segurança de Expatriados — Newmont Argentina",
+  subtitle:"Criminalidade em CABA e Zona Norte, deslocamento seguro, viagens e grandes aglomerações",
+  meta:["<b>Revisão:</b> 5","<b>Data de referência:</b> 1º de dezembro de 2026","<b>Validade:</b> até 1º de março de 2027, ou antes diante de gatilho de revisão (Seção 9)","<b>Elaboração:</b> Royal American Group"],
+  ktTitle:"Resumo executivo",
+  ktList:[
+    "O risco do dia a dia é o roubo rápido, não a violência letal. CABA registrou 2,5 homicídios/100 mil hab. em 2025; Vicente López, 1,1. Roubos de moto em CABA: cerca de 15/dia.",
+    "A maioria dos roubos ocorre em um ponto de parada: semáforo, portão, porta de restaurante ou saída de escola.",
+    "Em grandes eventos, saia antes do fim. No Obelisco (2022 e 2026) os confrontos começaram tarde da noite.",
+    "As viagens são mais vulneráveis nas pontas: aeroporto, hotel e residência.",
+    "Risco de vida: 911 primeiro; caso contrário, SCC primeiro."
+  ],
+  labels:["<b>[F]</b> Fato verificado","<b>[C]</b> Info. da Newmont","<b>[E]</b> Estimativa","<b>[J]</b> Julgamento RAG","<b>[P]</b> Pendente"],
+  idxTitle:"Índice",
+  idx:["Escopo e Premissas","Criminalidade CABA/Zona Norte","Deslocamento Seguro","Viagens Domésticas/Intl.","Grandes Aglomerações","Matriz de Risco","Recomendações Prioritárias","Resposta a Emergências","Gatilhos de Revisão"],
+  s1h:"Escopo e Premissas-Chave", s1p:"A maioria dos expatriados se desloca de forma independente — por isso o treinamento é a principal salvaguarda",
+  s1table:[["Treinamento","14–18 dez/2026, no site da mina, ~60 km de Perito Moreno, Santa Cruz. Logística própria da Newmont [C]."],
+    ["Fases","Treinamento padrão agora; 2ª fase por família, a confirmar."],
+    ["Onde moram","Principalmente CABA e Zona Norte; base ajustada aos dados locais [J]."],
+    ["Deslocamento à mina","Aeronave Newmont; ~60 km por estrada [C]."],
+    ["Segurança pessoal","1 executivo com equipe dedicada; demais independentes [C]."],
+    ["Moradia","Avaliação de risco por residência; hotel até aprovação [C]."],
+    ["Segurança Newmont","Divisão de proteção + SCC 24/7 [C]."],
+    ["Público-alvo","Funcionários, cônjuges, filhos e equipe doméstica [C]."]],
+  s2h:"Criminalidade em CABA e na Zona Norte", s2p:"Zona Norte tem taxas abaixo da média provincial; Vicente López tem a menor taxa da Grande Buenos Aires",
+  s21h:"2.1 — Dados de referência, 2025 [F]",
+  s21thead:["Área","Homicídio doloso","Roubos"],
+  s21table:[["Argentina","3,6/100 mil (−7,3%)","—"],["Província BA","775 · 4,4/100 mil","118.868 · 681,5/100 mil"],["CABA","78 · 2,5/100 mil (−3%)","50.069 · ~137/dia (−27%)"]],
+  s21conf:"Confiança: alta (dado oficial, com fonte e data).",
+  s22h:"2.2 — Zona Norte por município [F]",
+  s22thead:["Município","Homicídios (taxa)","Roubos (taxa)","vs 2024"],
+  s22table:[["Vicente López","3 (1,1)","1.113 (396,6)","−26,2%"],["Tigre","10 (2,2)","1.672 (374,3)","−20,8%"],["San Isidro","8 (2,7)","1.692 (572,1)","−22,2%"],["Pilar","12 (3,0)","1.582 (400,5)","−13,3%"],["Escobar","9 (3,5)","1.189 (463,2)","−10,4%"],["San Fernando","12 (7,0)","813 (476,8)","+10,6%"]],
+  s22call:"[J] Em municípios menores, poucos casos alteram a taxa. San Fernando subiu com 12 homicídios.",
+  s23h:"2.3 — CABA por bairro [F]", s23p:"Crimes registrados em 2025 por 1.000 hab. Média da cidade: 38,5.",
+  s23conf:"Fonte: Mapa del Delito CABA 2025 (BA Data/Mudafy).",
+  s23call:"[J] San Nicolás, Puerto Madero e Retiro têm taxa alta por serem áreas comerciais/turísticas. Palermo tem o maior volume absoluto.",
+  s24h:"2.4 — Sequestro extorsivo", s24flow:[["14","casos no país em 2025"],["9/14","vinculados a crime organizado"],["12","casos em 2026 até 31/ago"]],
+  s24conf:"Fonte: UFECO [F].", s24call:"[J] Raro para este perfil. A principal fraude é o 'sequestro virtual'.",
+  s25h:"2.5 — Contexto econômico", s25flow:[["32,3%","Pobreza, 1º sem. 2026"],["7,9%","Desemprego, 1º sem."]],
+  s25conf:"Fonte: INDEC [F].", s25call:"[J] A deterioração social sustenta o crime patrimonial oportunista.",
+  s3h:"Deslocamento Seguro em Buenos Aires", s3p:"Quase todo roubo em trânsito acontece em um ponto de parada",
+  s3thead:["Situação","Fazer","Evitar"],
+  s3table:[["A pé","Celular guardado; carteira no bolso frontal","Usar celular na calçada perto de esquinas"],
+    ["Dirigindo","Portas trancadas; espaço de manobra em semáforos","Parar se algo bater no para-brisa"],
+    ["Chegando em casa","Observar entorno antes de parar","Esperar dentro do carro em frente à casa"],
+    ["Rodovias Zona Norte","Atenção no km 19 da Panamericana","Mudanças de faixa de última hora"],
+    ["Apps/táxis","Reservar pelo app; sentar atrás","Carros oferecidos na rua"],
+    ["Estacionamento","Locais com vigilância","'Trapitos' e ruas escuras"],
+    ["Transporte público","Celular guardado nas portas","Vagões vazios à noite"],
+    ["Horários/áreas","Variar rotas; caixas eletrônicos de dia","Microcentro/Once após 22h"]],
+  s3call:"<b>Zona Norte [J]:</b> a 'entradera' (assalto ao abrir o portão) é a principal preocupação das famílias.",
+  s3robh:"Se você for assaltado",
+  s3roblist:["Não resista, sem movimentos bruscos.","Entregue o item — bens se substituem, vidas não.","Depois ligue 911, bloqueie o celular e notifique o SCC."],
+  s4h:"Viagens Domésticas e Internacionais", s4p:"Os pontos fracos de qualquer viagem estão nas pontas: aeroporto, hotel e residência",
+  s4icons:[["✈️","Aeroportos"],["🧳","Bagagem"],["💳","Câmbio"],["📱","Dispositivos"],["🛂","Documentos"]],
+  s41h:"4.1 — Viagem doméstica: ida e volta do site",
+  s41thead:["Etapa","O que fazer"],
+  s41table:[["Antes","Confirmar voo/traslado; compartilhar itinerário com SCC"],["Bagagem","Mão com essenciais; etiquetas sem nome da empresa"],["Aeroportos","Apenas traslado da empresa ou app"],["Estrada à mina (~60km)","Somente motorista de operações; check-in"],["Clima","Vento forte na Patagônia; greve pode suspender voos"],["Saúde","Restrição médica exige autorização"]],
+  s42h:"4.2 — Viagem internacional",
+  s42thead:["Etapa","O que fazer"],
+  s42table:[["Chegada Ezeiza","Traslado reservado ou táxi oficial"],["Bagagem despachada","Trancada, sem valores"],["Dinheiro","Câmbio só em casas/bancos"],["Documentos","Passaporte válido; cópias digitais"],["Dispositivos","VPN; evitar Wi-Fi público"],["Fraudes","Desconfiar de mensagens urgentes"]],
+  s5h:"Grandes Aglomerações: Shows, Futebol, Celebrações e Greves", s5p:"Saia antes do fim — regra que mais reduz exposição",
+  s51h:"5.1 — Dados de referência [F]",
+  s51thead:["Evento","O que aconteceu"],
+  s51table:[["Título Copa 2022","~4M nas ruas; 14 detenções no Obelisco"],["Final Copa 2026","Confrontos ~23h45; 15 detenções"],["Independiente x U.Chile","Partida interrompida; ~100 detenções"],["Controle de acesso estádios","1 em 3 entrou sem revista (2024)"],["Shows","Quadrilhas de furto de celular"],["Greves gerais","4 no governo atual"],["Bloqueios de rua","3.893 em 2025, menor desde 2011"]],
+  s52h:"5.2 — O que fazer em cada tipo de evento",
+  s52thead:["Evento","Antes","Durante","Saída"],
+  s52table:[["Show","Bilhetes oficiais; ponto de encontro","Celular guardado; atenção em filas","Saia antes do fim"],
+    ["Futebol","Setor numerado; evitar clássicos","Afastado de torcidas visitantes","Esperar liberação dos grupos"],
+    ["Celebrações públicas","Decidir saída antecipada","Permanecer nas bordas","Saia antes da meia-noite"],
+    ["Marchas","Verificar agenda do dia","Não filmar; não cruzar linha policial","Reagendar compromissos"]],
+  s52call:"Regra proposta [J]: futebol apenas em setores sentados; clássicos desaconselhados.",
+  s53h:"5.3 — Calendário dentro do período de validade",
+  s53thead:["Data","Evento","Efeito esperado"],
+  s53table:[["18–20 dez/2026","Datas usuais de marchas","Centro fechado à tarde"],["24dez–1jan","Feriados de fim de ano","Aeroportos/estradas cheios"],["Jan/2027","Pico de verão","Tráfego intenso na Patagônia"],["8–9 fev/2027","Carnaval","Deslocamento em massa"],["Sem data","Greve geral planejada [P]","Sem transporte público"],["Fev-abr/2027","Pico de incêndios","Fechamento de estradas/voos"]],
+  s6h:"Matriz de Risco Individual e Familiar", s6p:"Os maiores riscos do dia a dia: roubo em trânsito e condução própria",
+  s6thead:["Risco","Probabilidade","Impacto","Nível"],
+  s6table:[["Roubo em trânsito","Muito provável","Médio-alto","alto"],["Direção própria","Provável","Médio","alto"],["Fraudes em apps/encontros","Possível","Alto","medio"],["Fase do hotel","Possível","Médio","medio"],["Shows/futebol/celebrações","Possível","Médio-alto","medio"],["Residência/equipe doméstica","Improvável","Alto c/ crianças","medio"],["Protestos","Muito provável","Baixo-médio","medio"],["Sequestro extorsivo","Raro","Crítico","medio"],["Saúde","Possível","Alto","medio"]],
+  s6call:"<b>Critérios de moradia [J]:</b> rua movimentada com controle de acesso; garagem de acesso rápido; rotas sem trechos de baixa visibilidade.",
+  s7h:"Recomendações Prioritárias", s7p:"Primeiro dia exige um kit mínimo; treinamento segue as prioridades da Newmont",
+  s71h:"7.1 — Em até 30 dias",
+  s71list:["Kit de chegada do primeiro dia: contatos SCC, embaixada, palavra-código","Embaixada de referência por nacionalidade","Conversão da carteira de motorista","Regras de condução segura","Regra para grandes eventos (Seção 5.2)","Ordem do treinamento: CABA/Zona Norte → deslocamento → viagens → aglomerações","Seguro com evacuação aérea","Calendário de greves e marchas"],
+  s72h:"7.2 — Em até 90 dias",
+  s72list:["Confirmação dupla para alteração de conta bancária de fornecedor","Gestão de dispositivos móveis","Alerta contra ofertas de emprego falsas","Nenhuma segurança armada privada sem licença provincial"],
+  s73h:"7.3 — Hotel, residência e escola",
+  s73thead:["Ambiente","O que fazer"],
+  s73table:[["Hotel","Valores no cofre; transporte acreditado"],["Residência","Avaliação de risco da Newmont; equipe verificada"],["Escola","Retirada por código e segundo adulto autorizado"]],
+  s8h:"Resposta a Emergências e Contatos", s8p:"Risco de vida: 911 primeiro. Sem risco imediato: SCC primeiro",
+  s81h:"8.1 — Guia de resposta",
+  s81thead:["Situação","1º passo","2º passo"],
+  s81table:[["Roubo em andamento","Entregar o item","911 + SCC"],["Sequestro virtual","Desligar; usar palavra-código","911 ou SCC"],["Multidão violenta","Mover-se às bordas","Saída pelo trajeto acordado"],["Acidente na estrada","SCC e 911","Seguro e evacuação"],["Protesto/bloqueio","Fazer desvio","Reagendar"],["Passaporte perdido","Embaixada; boletim","Usar cópias digitais"]],
+  s82h:"8.2 — Contatos",
+  s82thead:["Contato","Número"],
+  s82table:[["SCC Newmont (24/7)","+54 9 11 6924-5929"],["Contato de segurança expatriados","+54 9 11 2679-7298"],["Polícia","911 / 101"],["Bombeiros","100"],["Emergência médica","107"]],
+  s82call:"Mensagem às famílias: o roubo rápido faz parte da vida diária; reduz-se pelo hábito, não pelo medo.",
+  s9h:"Gatilhos de Revisão e Itens Pendentes", s9p:"Revisão até 1º de março de 2027, ou antes se ocorrer um gatilho",
+  s9trh:"Gatilhos de revisão",
+  s9trlist:["Greve geral convocada","Incidente com expatriado/dependente","Executivo citado na mídia/política","Bloqueio fecha acesso ao site","Incêndio fecha aeroportos/rotas","País de origem altera alerta de viagem","Novos dados do SNIC/Mapa do Delito"],
+  s9oih:"Itens pendentes",
+  s9oilist:["Nacionalidades dos expatriados","Política da Newmont para eventos (5.2/7.1)","Operação do 911 em Santa Cruz","Data da greve geral de dezembro"],
+  s9call:"Este documento não substitui aconselhamento jurídico, médico ou de segurança privada licenciada.",
+  footSources:"<b style='color:#FFD400'>Fontes:</b> SNIC · Mapa del Delito CABA 2025 · Mudafy · Infocielo · iProfesional · UFECO · UADE · La Capital · Infobae · Diario de Cuyo · Pauta · ESPN · Chequeado · Noticias NQN · Contexto Tucumán · Sir Chandler · Economis · Translayte · argentina.gob.ar · Newmont Cerro Negro (folheto e respostas do responsável de segurança, 26/nov e 1/dez de 2026).",
+  footMeta:"Royal American Group · Revisão 5 · Data de referência: 1º de dezembro de 2026 · Válido até 1º de março de 2027 ou até um gatilho de revisão (Seção 9)"
+},
+en:{
+  topbar:"RISK INTELLIGENCE UPDATE · INTERNAL CORPORATE USE",
+  h1:"Expatriate Security Program — Newmont Argentina",
+  subtitle:"Crime in CABA and Zona Norte, safe movement, travel and mass gatherings",
+  meta:["<b>Revision:</b> 5","<b>Reference date:</b> December 1, 2026","<b>Valid until:</b> March 1, 2027, or sooner on a review trigger (Section 9)","<b>Prepared by:</b> Royal American Group"],
+  ktTitle:"Executive summary",
+  ktList:[
+    "Daily risk is quick robbery, not lethal violence. CABA had 2.5 homicides/100k in 2025; Vicente López, 1.1. Motorbike robberies in CABA: ~15/day.",
+    "Most robberies happen at a stop: traffic light, gate, restaurant door or school exit.",
+    "At mass events, leave early. At the Obelisco (2022 and 2026) clashes began late at night.",
+    "Trips are weakest at the ends: airport, hotel and home.",
+    "Life at risk: 911 first; otherwise, SCC first."
+  ],
+  labels:["<b>[F]</b> Verified fact","<b>[C]</b> Newmont info","<b>[E]</b> Estimate","<b>[J]</b> RAG judgment","<b>[P]</b> Pending"],
+  idxTitle:"Index",
+  idx:["Scope and Assumptions","Crime in CABA/Zona Norte","Safe Movement","Domestic/Intl. Travel","Mass Gatherings","Risk Matrix","Priority Recommendations","Emergency Response","Review Triggers"],
+  s1h:"Scope and Key Assumptions", s1p:"Most expatriates move on their own — training is the program's main safeguard",
+  s1table:[["Training","Dec 14–18, 2026, at the mine site, ~60 km from Perito Moreno, Santa Cruz. Newmont's own logistics [C]."],
+    ["Phasing","Standard training now; second phase per family, to be confirmed."],
+    ["Where they live","Mainly CABA and Zona Norte; baseline adjusted to local data [J]."],
+    ["Getting to the mine","Newmont aircraft; ~60 km by road [C]."],
+    ["Personal security","1 executive with dedicated team; others independent [C]."],
+    ["Housing","Risk assessment per residence; hotel until approved [C]."],
+    ["Newmont security","Asset protection + 24/7 SCC [C]."],
+    ["Audience","Employees, spouses, children and household staff [C]."]],
+  s2h:"Crime in CABA and Northern Buenos Aires", s2p:"Zona Norte has rates below the provincial average; Vicente López has the lowest rate in Greater Buenos Aires",
+  s21h:"2.1 — Reference figures, 2025 [F]",
+  s21thead:["Area","Intentional homicide","Robberies"],
+  s21table:[["Argentina","3.6/100k (−7.3%)","—"],["Buenos Aires Province","775 · 4.4/100k","118,868 · 681.5/100k"],["CABA","78 · 2.5/100k (−3%)","50,069 · ~137/day (−27%)"]],
+  s21conf:"Confidence: high (official data, with source and date).",
+  s22h:"2.2 — Northern Buenos Aires by municipality [F]",
+  s22thead:["Municipality","Homicides (rate)","Robberies (rate)","vs 2024"],
+  s22table:[["Vicente López","3 (1.1)","1,113 (396.6)","−26.2%"],["Tigre","10 (2.2)","1,672 (374.3)","−20.8%"],["San Isidro","8 (2.7)","1,692 (572.1)","−22.2%"],["Pilar","12 (3.0)","1,582 (400.5)","−13.3%"],["Escobar","9 (3.5)","1,189 (463.2)","−10.4%"],["San Fernando","12 (7.0)","813 (476.8)","+10.6%"]],
+  s22call:"[J] In smaller municipalities, few cases move the rate a lot. San Fernando rose with 12 homicides.",
+  s23h:"2.3 — CABA by neighborhood [F]", s23p:"Recorded crimes in 2025 per 1,000 residents. City average: 38.5.",
+  s23conf:"Source: CABA Crime Map 2025 (BA Data/Mudafy).",
+  s23call:"[J] San Nicolás, Puerto Madero and Retiro look high because they're business/tourist districts. Palermo has the largest absolute volume.",
+  s24h:"2.4 — Kidnapping for ransom", s24flow:[["14","cases nationwide in 2025"],["9/14","linked to organized crime"],["12","cases in 2026 through Aug 31"]],
+  s24conf:"Source: UFECO [F].", s24call:"[J] Rare for this profile. The main scam is the 'virtual kidnapping' call.",
+  s25h:"2.5 — Economic context", s25flow:[["32.3%","Poverty, H1 2026"],["7.9%","Unemployment, H1"]],
+  s25conf:"Source: INDEC [F].", s25call:"[J] Social decline sustains opportunistic property crime.",
+  s3h:"Safe Movement in Buenos Aires", s3p:"Almost every robbery on the move happens at a stop",
+  s3thead:["Situation","Do","Avoid"],
+  s3table:[["On foot","Phone away; wallet in front pocket","Using phone near corners"],
+    ["Driving","Doors locked; room to maneuver at lights","Stopping if something hits the windshield"],
+    ["Arriving home","Scan surroundings before stopping","Waiting in the car in front of the house"],
+    ["Zona Norte highways","Extra care at km 19, Panamericana","Last-second lane changes"],
+    ["Apps/taxis","Book via app; sit in back","Cars offered on the street"],
+    ["Parking","Supervised lots","'Trapitos' and dark streets"],
+    ["Public transport","Phone away near doors","Empty carriages at night"],
+    ["Times/areas","Vary routes; daylight ATMs","Microcentro/Once after 10pm"]],
+  s3call:"<b>Zona Norte [J]:</b> the 'entradera' (robbery while opening the gate) is families' top concern.",
+  s3robh:"If you are robbed",
+  s3roblist:["Do not resist, no sudden moves.","Hand over the item — belongings can be replaced, a life cannot.","Then call 911, lock the phone remotely, notify the SCC."],
+  s4h:"Domestic and International Travel", s4p:"The weak points of any trip are at the ends: airport, hotel and home",
+  s4icons:[["✈️","Airports"],["🧳","Luggage"],["💳","Exchange"],["📱","Devices"],["🛂","Documents"]],
+  s41h:"4.1 — Domestic travel: to and from the site",
+  s41thead:["Step","What to do"],
+  s41table:[["Before","Confirm flight/transfer; share itinerary with SCC"],["Luggage","Carry-on with essentials; tags without company name"],["Airports","Company transfer or app only"],["Road to mine (~60km)","Only with operations driver; check-in"],["Weather","Strong wind in Patagonia; strikes can ground flights"],["Health","Medical restriction needs clearance"]],
+  s42h:"4.2 — International travel",
+  s42thead:["Step","What to do"],
+  s42table:[["Arriving at Ezeiza","Booked transfer or official taxi"],["Checked luggage","Locked, no valuables"],["Money","Exchange only at houses/banks"],["Documents","Valid passport; digital copies"],["Devices","Corporate VPN; avoid public Wi-Fi"],["Scams","Distrust urgent messages"]],
+  s5h:"Mass Gatherings: Concerts, Football, Celebrations and Strikes", s5p:"Leave early — the rule that most reduces exposure",
+  s51h:"5.1 — Key figures [F]",
+  s51thead:["Event","What happened"],
+  s51table:[["2022 World Cup title","~4M in the streets; 14 arrests at the Obelisco"],["2026 World Cup final","Clashes ~11:45pm; 15 arrests"],["Independiente vs U.Chile","Match called off; ~100 arrests"],["Stadium access control","1 in 3 entered unchecked (2024)"],["Concerts","Organized phone-theft rings"],["General strikes","4 under current government"],["Road blockades","3,893 in 2025, lowest since 2011"]],
+  s52h:"5.2 — What to do at each type of event",
+  s52thead:["Event","Before","During","Leaving"],
+  s52table:[["Concert","Official tickets; meeting point","Phone away; alert in lines","Leave before the end"],
+    ["Football","Seated section; avoid derbies","Away from visiting fans","Wait for fan groups to be released"],
+    ["Public celebrations","Decide exit in advance","Stay on the edges","Leave before midnight"],
+    ["Marches","Check day's agenda","Do not film; never cross police line","Reschedule appointments"]],
+  s52call:"Proposed rule [J]: football only in seated sections; derbies discouraged.",
+  s53h:"5.3 — Calendar within the validity period",
+  s53thead:["Date","Event","Expected effect"],
+  s53table:[["Dec 18–20, 2026","Usual march dates","Downtown closed in the afternoon"],["Dec 24–Jan 1","Year-end holidays","Busy airports/roads"],["Jan 2027","Peak summer season","Heavy traffic in Patagonia"],["Feb 8–9, 2027","Carnival","Mass travel"],["No date","General strike planned [P]","No public transport"],["Feb-Apr 2027","Peak wildfire season","Road/flight closures"]],
+  s6h:"Individual and Family Risk Matrix", s6p:"Highest everyday risks: robbery in traffic and self-driving",
+  s6thead:["Risk","Likelihood","Impact","Level"],
+  s6table:[["Traffic robbery","Very likely","Medium-high","alto"],["Self-driving","Likely","Medium","alto"],["Dating/app scams","Possible","High","medio"],["Hotel phase","Possible","Medium","medio"],["Concerts/football/celebrations","Possible","Medium-high","medio"],["Residence/household staff","Unlikely","High w/ children","medio"],["Protests","Very likely","Low-medium","medio"],["Kidnapping for ransom","Rare","Critical","medio"],["Health","Possible","High","medio"]],
+  s6call:"<b>Housing criteria [J]:</b> busy street with access control; fast-opening garage; routes without low-visibility stretches.",
+  s7h:"Priority Recommendations", s7p:"First day needs a minimum kit; training follows Newmont's priorities",
+  s71h:"7.1 — Within 30 days",
+  s71list:["Day-one arrival kit: SCC contacts, embassy, code word","Reference embassy per nationality","Driver's license conversion","Safe driving rules","Mass-event rule (Section 5.2)","Training order: CABA/Zona Norte → movement → travel → gatherings","Insurance with air evacuation","Strikes and marches calendar"],
+  s72h:"7.2 — Within 90 days",
+  s72list:["Dual confirmation for supplier bank account changes","Mobile device management","Alert against fake job offers","No private armed security without provincial license"],
+  s73h:"7.3 — Hotel, residence and school",
+  s73thead:["Setting","What to do"],
+  s73table:[["Hotel","Valuables in safe; accredited transport"],["Residence","Newmont's risk assessment; vetted staff"],["School","Pickup by code and second authorized adult"]],
+  s8h:"Emergency Response and Contacts", s8p:"Life at risk: 911 first. No immediate risk: SCC first",
+  s81h:"8.1 — Response guide",
+  s81thead:["Situation","1st step","2nd step"],
+  s81table:[["Robbery in progress","Hand over the item","911 + SCC"],["Virtual kidnapping call","Hang up; use code word","911 or SCC"],["Crowd turns violent","Move to the edges","Leave by agreed exit"],["Road accident","SCC and 911","Insurance and evacuation"],["Protest/road block","Detour","Reschedule"],["Lost passport","Embassy; police report","Use digital copies"]],
+  s82h:"8.2 — Contacts",
+  s82thead:["Contact","Number"],
+  s82table:[["Newmont SCC (24/7)","+54 9 11 6924-5929"],["Expatriate security contact","+54 9 11 2679-7298"],["Police","911 / 101"],["Fire department","100"],["Medical emergency","107"]],
+  s82call:"Message for families: quick robbery is part of daily life; it's reduced by habit, not by fear.",
+  s9h:"Review Triggers and Open Items", s9p:"Review by March 1, 2027, or sooner if a trigger occurs",
+  s9trh:"Review triggers",
+  s9trlist:["General strike called","Incident with expatriate/dependent","Executive named in media/politics","Blockade closes access to site","Wildfire closes airports/routes","Home country changes travel advisory","New SNIC/Crime Map data"],
+  s9oih:"Open items",
+  s9oilist:["Nationalities of expatriates","Newmont's policy for events (5.2/7.1)","911 operation in Santa Cruz","Date of December general strike"],
+  s9call:"This document does not replace legal, medical or licensed private security advice.",
+  footSources:"<b style='color:#FFD400'>Sources:</b> SNIC · CABA Crime Map 2025 · Mudafy · Infocielo · iProfesional · UFECO · UADE · La Capital · Infobae · Diario de Cuyo · Pauta · ESPN · Chequeado · Noticias NQN · Contexto Tucumán · Sir Chandler · Economis · Translayte · argentina.gob.ar · Newmont Cerro Negro (leaflet and responses from the security lead, Nov 26 and Dec 1, 2026).",
+  footMeta:"Royal American Group · Revision 5 · Reference date: December 1, 2026 · Valid until March 1, 2027 or a review trigger (Section 9)"
+},
+es:{
+  topbar:"ACTUALIZACIÓN DE INTELIGENCIA DE RIESGO · USO INTERNO CORPORATIVO",
+  h1:"Programa de Seguridad de Expatriados — Newmont Argentina",
+  subtitle:"Criminalidad en CABA y Zona Norte, desplazamiento seguro, viajes y grandes aglomeraciones",
+  meta:["<b>Revisión:</b> 5","<b>Fecha de referencia:</b> 1 de diciembre de 2026","<b>Vigencia:</b> hasta el 1 de marzo de 2027, o antes ante un gatillo de revisión (Sección 9)","<b>Elaboración:</b> Royal American Group"],
+  ktTitle:"Resumen ejecutivo",
+  ktList:[
+    "El riesgo diario es el robo rápido, no la violencia letal. CABA registró 2,5 homicidios/100 mil hab. en 2025; Vicente López, 1,1. Robos de moto en CABA: ~15/día.",
+    "La mayoría de los robos ocurre en un punto de parada: semáforo, portón, puerta de restaurante o salida de escuela.",
+    "En grandes eventos, salga antes del final. En el Obelisco (2022 y 2026) los enfrentamientos comenzaron tarde en la noche.",
+    "Los viajes son más vulnerables en los extremos: aeropuerto, hotel y residencia.",
+    "Riesgo de vida: 911 primero; de lo contrario, SCC primero."
+  ],
+  labels:["<b>[F]</b> Hecho verificado","<b>[C]</b> Info. de Newmont","<b>[E]</b> Estimación","<b>[J]</b> Juicio de RAG","<b>[P]</b> Pendiente"],
+  idxTitle:"Índice",
+  idx:["Alcance y Supuestos","Criminalidad CABA/Zona Norte","Desplazamiento Seguro","Viajes Nacionales/Intl.","Grandes Aglomeraciones","Matriz de Riesgo","Recomendaciones Prioritarias","Respuesta a Emergencias","Gatillos de Revisión"],
+  s1h:"Alcance y Supuestos Clave", s1p:"La mayoría de los expatriados se desplaza de forma independiente — la capacitación es la principal salvaguarda",
+  s1table:[["Capacitación","14–18 dic 2026, en el sitio de la mina, ~60 km de Perito Moreno, Santa Cruz. Logística propia de Newmont [C]."],
+    ["Fases","Capacitación estándar ahora; 2ª fase por familia, a confirmar."],
+    ["Dónde viven","Principalmente CABA y Zona Norte; base ajustada a datos locales [J]."],
+    ["Traslado a la mina","Aeronave de Newmont; ~60 km por carretera [C]."],
+    ["Seguridad personal","1 ejecutivo con equipo dedicado; los demás, independientes [C]."],
+    ["Vivienda","Evaluación de riesgo por residencia; hotel hasta aprobación [C]."],
+    ["Seguridad Newmont","División de protección + SCC 24/7 [C]."],
+    ["Público objetivo","Empleados, cónyuges, hijos y personal doméstico [C]."]],
+  s2h:"Criminalidad en CABA y el Norte del Gran Buenos Aires", s2p:"Zona Norte tiene tasas por debajo del promedio provincial; Vicente López tiene la tasa más baja del Gran Buenos Aires",
+  s21h:"2.1 — Datos de referencia, 2025 [F]",
+  s21thead:["Área","Homicidio doloso","Robos"],
+  s21table:[["Argentina","3,6/100 mil (−7,3%)","—"],["Provincia de BA","775 · 4,4/100 mil","118.868 · 681,5/100 mil"],["CABA","78 · 2,5/100 mil (−3%)","50.069 · ~137/día (−27%)"]],
+  s21conf:"Confianza: alta (dato oficial, con fuente y fecha).",
+  s22h:"2.2 — Zona Norte por municipio [F]",
+  s22thead:["Municipio","Homicidios (tasa)","Robos (tasa)","vs 2024"],
+  s22table:[["Vicente López","3 (1,1)","1.113 (396,6)","−26,2%"],["Tigre","10 (2,2)","1.672 (374,3)","−20,8%"],["San Isidro","8 (2,7)","1.692 (572,1)","−22,2%"],["Pilar","12 (3,0)","1.582 (400,5)","−13,3%"],["Escobar","9 (3,5)","1.189 (463,2)","−10,4%"],["San Fernando","12 (7,0)","813 (476,8)","+10,6%"]],
+  s22call:"[J] En municipios más pequeños, pocos casos alteran mucho la tasa. San Fernando subió con 12 homicidios.",
+  s23h:"2.3 — CABA por barrio [F]", s23p:"Delitos registrados en 2025 por 1.000 hab. Promedio de la ciudad: 38,5.",
+  s23conf:"Fuente: Mapa del Delito CABA 2025 (BA Data/Mudafy).",
+  s23call:"[J] San Nicolás, Puerto Madero y Retiro muestran tasas altas por ser zonas comerciales/turísticas. Palermo tiene el mayor volumen absoluto.",
+  s24h:"2.4 — Secuestro extorsivo", s24flow:[["14","casos a nivel nacional en 2025"],["9/14","vinculados al crimen organizado"],["12","casos en 2026 hasta el 31/ago"]],
+  s24conf:"Fuente: UFECO [F].", s24call:"[J] Raro para este perfil. El fraude más frecuente es la llamada de 'secuestro virtual'.",
+  s25h:"2.5 — Contexto económico", s25flow:[["32,3%","Pobreza, 1er sem. 2026"],["7,9%","Desempleo, 1er sem."]],
+  s25conf:"Fuente: INDEC [F].", s25call:"[J] El deterioro social sostiene el delito patrimonial oportunista.",
+  s3h:"Desplazamiento Seguro en Buenos Aires", s3p:"Casi todo robo en tránsito ocurre en un punto de parada",
+  s3thead:["Situación","Hacer","Evitar"],
+  s3table:[["A pie","Celular guardado; billetera en bolsillo delantero","Usar el celular cerca de esquinas"],
+    ["Conduciendo","Puertas con seguro; espacio de maniobra en semáforos","Detenerse si algo golpea el parabrisas"],
+    ["Llegando a casa","Observar el entorno antes de detenerse","Esperar dentro del auto frente a la casa"],
+    ["Autopistas Zona Norte","Precaución en el km 19 de la Panamericana","Cambios de carril de último momento"],
+    ["Apps/taxis","Reservar por la app; sentarse atrás","Autos ofrecidos en la calle"],
+    ["Estacionamiento","Lugares con vigilancia","'Trapitos' y calles oscuras"],
+    ["Transporte público","Celular guardado cerca de las puertas","Vagones vacíos de noche"],
+    ["Horarios/zonas","Variar rutas; cajeros de día","Microcentro/Once después de las 22h"]],
+  s3call:"<b>Zona Norte [J]:</b> la 'entradera' (robo al abrir el portón) es la principal preocupación de las familias.",
+  s3robh:"Si lo asaltan",
+  s3roblist:["No resista, sin movimientos bruscos.","Entregue el objeto — los bienes se reemplazan, una vida no.","Luego llame al 911, bloquee el celular y notifique al SCC."],
+  s4h:"Viajes Nacionales e Internacionales", s4p:"Los puntos débiles de cualquier viaje están en los extremos: aeropuerto, hotel y residencia",
+  s4icons:[["✈️","Aeropuertos"],["🧳","Equipaje"],["💳","Cambio"],["📱","Dispositivos"],["🛂","Documentos"]],
+  s41h:"4.1 — Viaje nacional: ida y vuelta al sitio",
+  s41thead:["Etapa","Qué hacer"],
+  s41table:[["Antes","Confirmar vuelo/traslado; compartir itinerario con SCC"],["Equipaje","De mano con lo esencial; etiquetas sin nombre de la empresa"],["Aeropuertos","Solo traslado de la empresa o app"],["Ruta a la mina (~60km)","Solo con conductor de operaciones; check-in"],["Clima","Viento fuerte en Patagonia; huelgas pueden suspender vuelos"],["Salud","Restricción médica requiere autorización"]],
+  s42h:"4.2 — Viaje internacional",
+  s42thead:["Etapa","Qué hacer"],
+  s42table:[["Llegada a Ezeiza","Traslado reservado o taxi oficial"],["Equipaje despachado","Con llave, sin objetos de valor"],["Dinero","Cambio solo en casas/bancos"],["Documentos","Pasaporte vigente; copias digitales"],["Dispositivos","VPN corporativa; evitar Wi-Fi público"],["Fraudes","Desconfiar de mensajes urgentes"]],
+  s5h:"Grandes Aglomeraciones: Recitales, Fútbol, Celebraciones y Huelgas", s5p:"Salga antes del final — la regla que más reduce la exposición",
+  s51h:"5.1 — Datos clave [F]",
+  s51thead:["Evento","Qué pasó"],
+  s51table:[["Título Mundial 2022","~4M en las calles; 14 detenidos en el Obelisco"],["Final Mundial 2026","Enfrentamientos ~23:45h; 15 detenidos"],["Independiente vs U.Chile","Partido suspendido; ~100 detenidos"],["Control de acceso a estadios","1 de cada 3 entró sin revisión (2024)"],["Recitales","Bandas organizadas de robo de celulares"],["Huelgas generales","4 durante el gobierno actual"],["Cortes de ruta","3.893 en 2025, el menor desde 2011"]],
+  s52h:"5.2 — Qué hacer en cada tipo de evento",
+  s52thead:["Evento","Antes","Durante","Salida"],
+  s52table:[["Recital","Entradas oficiales; punto de encuentro","Celular guardado; alerta en filas","Salir antes del final"],
+    ["Fútbol","Sector numerado; evitar clásicos","Lejos de hinchadas visitantes","Esperar la liberación de los grupos"],
+    ["Celebraciones públicas","Decidir salida con anticipación","Permanecer en los bordes","Salir antes de la medianoche"],
+    ["Marchas","Verificar la agenda del día","No filmar; nunca cruzar una línea policial","Reprogramar compromisos"]],
+  s52call:"Regla propuesta [J]: fútbol solo en sectores sentados; clásicos desaconsejados.",
+  s53h:"5.3 — Calendario dentro del período de vigencia",
+  s53thead:["Fecha","Evento","Efecto esperado"],
+  s53table:[["18–20 dic 2026","Fechas habituales de marchas","Centro cerrado por la tarde"],["24dic–1ene","Feriados de fin de año","Aeropuertos/rutas con mucho tránsito"],["Ene 2027","Pico de temporada de verano","Tránsito intenso en Patagonia"],["8–9 feb 2027","Carnaval","Desplazamiento masivo"],["Sin fecha","Huelga general planeada [P]","Sin transporte público"],["Feb-abr 2027","Pico de incendios","Cierre de rutas/vuelos"]],
+  s6h:"Matriz de Riesgo Individual y Familiar", s6p:"Los mayores riesgos diarios: robo en tránsito y conducción propia",
+  s6thead:["Riesgo","Probabilidad","Impacto","Nivel"],
+  s6table:[["Robo en tránsito","Muy probable","Medio-alto","alto"],["Conducción propia","Probable","Medio","alto"],["Estafas en apps/citas","Posible","Alto","medio"],["Fase de hotel","Posible","Medio","medio"],["Recitales/fútbol/celebraciones","Posible","Medio-alto","medio"],["Residencia/personal doméstico","Improbable","Alto con niños","medio"],["Protestas","Muy probable","Bajo-medio","medio"],["Secuestro extorsivo","Raro","Crítico","medio"],["Salud","Posible","Alto","medio"]],
+  s6call:"<b>Criterios de vivienda [J]:</b> calle transitada con control de acceso; garaje de apertura rápida; rutas sin tramos de baja visibilidad.",
+  s7h:"Recomendaciones Prioritarias", s7p:"El primer día requiere un kit mínimo; la capacitación sigue las prioridades de Newmont",
+  s71h:"7.1 — Dentro de 30 días",
+  s71list:["Kit de llegada del primer día: contactos SCC, embajada, palabra clave","Embajada de referencia por nacionalidad","Conversión de la licencia de conducir","Reglas de conducción segura","Regla para grandes eventos (Sección 5.2)","Orden de capacitación: CABA/Zona Norte → desplazamiento → viajes → aglomeraciones","Seguro con evacuación aérea","Calendario de huelgas y marchas"],
+  s72h:"7.2 — Dentro de 90 días",
+  s72list:["Confirmación doble para cambios en cuenta bancaria de proveedor","Gestión de dispositivos móviles","Alerta contra ofertas de empleo falsas","Sin seguridad armada privada sin licencia provincial"],
+  s73h:"7.3 — Hotel, residencia y escuela",
+  s73thead:["Entorno","Qué hacer"],
+  s73table:[["Hotel","Objetos de valor en la caja fuerte; transporte acreditado"],["Residencia","Evaluación de riesgo de Newmont; personal verificado"],["Escuela","Retiro por código y segundo adulto autorizado"]],
+  s8h:"Respuesta a Emergencias y Contactos", s8p:"Riesgo de vida: 911 primero. Sin riesgo inmediato: SCC primero",
+  s81h:"8.1 — Guía de respuesta",
+  s81thead:["Situación","1er paso","2do paso"],
+  s81table:[["Robo en curso","Entregar el objeto","911 + SCC"],["Llamada de secuestro virtual","Colgar; usar palabra clave","911 o SCC"],["Multitud se vuelve violenta","Moverse a los bordes","Salir por la ruta acordada"],["Accidente en la ruta","SCC y 911","Seguro y evacuación"],["Protesta/corte de ruta","Desviar","Reprogramar"],["Pasaporte perdido","Embajada; denuncia policial","Usar copias digitales"]],
+  s82h:"8.2 — Contactos",
+  s82thead:["Contacto","Número"],
+  s82table:[["SCC Newmont (24/7)","+54 9 11 6924-5929"],["Contacto de seguridad de expatriados","+54 9 11 2679-7298"],["Policía","911 / 101"],["Bomberos","100"],["Emergencia médica","107"]],
+  s82call:"Mensaje para las familias: el robo rápido es parte de la vida diaria; se reduce con el hábito, no con el miedo.",
+  s9h:"Gatillos de Revisión e Ítems Pendientes", s9p:"Revisión hasta el 1 de marzo de 2027, o antes si ocurre un gatillo",
+  s9trh:"Gatillos de revisión",
+  s9trlist:["Se convoca una huelga general","Incidente con expatriado/dependiente","Ejecutivo nombrado en medios/política","Corte cierra el acceso al sitio","Incendio cierra aeropuertos/rutas","País de origen cambia la alerta de viaje","Nuevos datos del SNIC/Mapa del Delito"],
+  s9oih:"Ítems pendientes",
+  s9oilist:["Nacionalidades de los expatriados","Política de Newmont para eventos (5.2/7.1)","Operación del 911 en Santa Cruz","Fecha de la huelga general de diciembre"],
+  s9call:"Este documento no sustituye el asesoramiento legal, médico o de seguridad privada con licencia.",
+  footSources:"<b style='color:#FFD400'>Fuentes:</b> SNIC · Mapa del Delito CABA 2025 · Mudafy · Infocielo · iProfesional · UFECO · UADE · La Capital · Infobae · Diario de Cuyo · Pauta · ESPN · Chequeado · Noticias NQN · Contexto Tucumán · Sir Chandler · Economis · Translayte · argentina.gob.ar · Newmont Cerro Negro (folleto y respuestas del responsable de seguridad, 26 nov y 1 dic de 2026).",
+  footMeta:"Royal American Group · Revisión 5 · Fecha de referencia: 1 de diciembre de 2026 · Vigente hasta el 1 de marzo de 2027 o ante un gatillo de revisión (Sección 9)"
+}
+};
+
+let charts = {};
+
+function destroyCharts(){
+  Object.values(charts).forEach(c=>{ try{c.destroy();}catch(e){} });
+  charts = {};
+}
+
+function renderCharts(lang){
+  const yellow = '#FFD400';
+  const common = {
+    chart:{background:'transparent',toolbar:{show:false}},
+    theme:{mode:'dark'},
+    dataLabels:{enabled:true,style:{colors:['#fff']}},
+    grid:{borderColor:'#333'}
+  };
+
+  charts.homicidios = new ApexCharts(document.querySelector("#chartHomicidios"), {
+    ...common,
+    chart:{...common.chart,type:'bar',height:230},
+    series:[{name:lang==='en'?'Homicides/100k':lang==='es'?'Homicidios/100 mil':'Homicídios/100 mil',data:[3.6,4.4,2.5]}],
+    plotOptions:{bar:{borderRadius:4,columnWidth:'45%',distributed:true}},
+    colors:[yellow,'#E6B800','#8f7200'],
+    xaxis:{categories:['Argentina',lang==='en'?'BA Province':lang==='es'?'Prov. BA':'Província BA','CABA'],labels:{style:{colors:'#ccc'}}},
+    yaxis:{min:0,max:5,tickAmount:5,labels:{style:{colors:'#ccc'}}},
+    legend:{show:false}
+  });
+  charts.homicidios.render();
+
+  charts.zonaNorte = new ApexCharts(document.querySelector("#chartZonaNorte"), {
+    ...common,
+    chart:{...common.chart,type:'bar',height:260},
+    series:[{name:lang==='en'?'Homicide rate':lang==='es'?'Tasa de homicidios':'Taxa de homicídios',data:[1.1,2.2,2.7,3.0,3.5,7.0]}],
+    plotOptions:{bar:{borderRadius:4,columnWidth:'50%'}},
+    colors:[yellow],
+    xaxis:{categories:['Vicente López','Tigre','San Isidro','Pilar','Escobar','San Fernando'],labels:{style:{colors:'#ccc'}}},
+    yaxis:{min:0,max:10,tickAmount:5,labels:{style:{colors:'#ccc'}}},
+    legend:{show:false}
+  });
+  charts.zonaNorte.render();
+
+  charts.bairros = new ApexCharts(document.querySelector("#chartBairros"), {
+    ...common,
+    chart:{...common.chart,type:'bar',height:300},
+    series:[{name:lang==='en'?'Per 1,000 residents':lang==='es'?'Por 1.000 hab.':'Por 1.000 hab.',data:[21.0,26.2,26.4,26.9,29.0,31.3,37.1,39.7,55.4,65.8,117.7]}],
+    plotOptions:{bar:{borderRadius:4,horizontal:true}},
+    colors:[yellow],
+    xaxis:{categories:['Villa Urquiza','Núñez','Colegiales','Caballito','Belgrano','Recoleta','Saavedra','Palermo','Retiro','Puerto Madero','San Nicolás'],labels:{style:{colors:'#ccc'}}},
+    yaxis:{labels:{style:{colors:'#ccc'}}},
+    legend:{show:false}
+  });
+  charts.bairros.render();
+
+  charts.eventos = new ApexCharts(document.querySelector("#chartEventos"), {
+    ...common,
+    chart:{...common.chart,type:'bar',height:230},
+    series:[{name:lang==='en'?'Arrests':lang==='es'?'Detenidos':'Detenções',data:[14,15,100]}],
+    plotOptions:{bar:{borderRadius:4,columnWidth:'45%',distributed:true}},
+    colors:[yellow,'#E6B800','#8f7200'],
+    xaxis:{categories:[lang==='en'?'Obelisco 2022':lang==='es'?'Obelisco 2022':'Obelisco 2022',lang==='en'?'Obelisco 2026':lang==='es'?'Obelisco 2026':'Obelisco 2026','Independiente x U.Chile'],labels:{style:{colors:'#ccc'}}},
+    yaxis:{labels:{style:{colors:'#ccc'}}},
+    legend:{show:false}
+  });
+  charts.eventos.render();
+
+  charts.risco = new ApexCharts(document.querySelector("#chartRisco"), {
+    ...common,
+    chart:{...common.chart,type:'radar',height:320},
+    series:[{name:lang==='en'?'Risk level':lang==='es'?'Nivel de riesgo':'Nível de risco',data:[4,3,2,2,2,2,2,2,2]}],
+    xaxis:{categories:T[lang].s6table.map(r=>r[0]),labels:{style:{colors:['#ccc']}}},
+    yaxis:{show:false,max:4},
+    colors:[yellow],
+    fill:{opacity:0.3},
+    stroke:{width:2}
+  });
+  charts.risco.render();
+}
+
+function renderTable(tbodyId, rows){
+  document.getElementById(tbodyId).innerHTML = rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+function renderTheadRow(id, cols){
+  document.getElementById(id).innerHTML = cols.map(c=>'<th>'+c+'</th>').join('');
+}
+function renderList(id, items){
+  document.getElementById(id).innerHTML = items.map(i=>'<li>'+i+'</li>').join('');
+}
+function renderMeta(id, items){
+  document.getElementById(id).innerHTML = items.map(i=>'<span>'+i+'</span>').join('');
+}
+function renderFlow(id, items){
+  document.getElementById(id).innerHTML = items.map(([n,t])=>'<div><span class="n">'+n+'</span>'+t+'</div>').join('');
+}
+function renderIcons(id, items){
+  document.getElementById(id).innerHTML = items.map(([ic,tx])=>'<div class="icon-card"><span class="ic">'+ic+'</span><span class="tx">'+tx+'</span></div>').join('');
+}
+function badgeFor(level, lang){
+  const txt = level==='alto' ? (lang==='en'?'High':lang==='es'?'Alto':'Alto') : (lang==='en'?'Medium':lang==='es'?'Medio':'Médio');
+  const cls = level==='alto' ? 'badge-alto' : 'badge-medio';
+  return '<span class="'+cls+'">'+txt+'</span>';
+}
+
+function render(lang){
+  document.documentElement.lang = lang==='pt'?'pt-BR':lang==='en'?'en-US':'es-AR';
+  const t = T[lang];
+  document.getElementById('topbarLabel').textContent = t.topbar;
+  document.getElementById('h1').textContent = t.h1;
+  document.getElementById('subtitle').textContent = t.subtitle;
+  renderMeta('metaBox', t.meta);
+  document.getElementById('ktTitle').textContent = t.ktTitle;
+  renderList('ktList', t.ktList);
+  renderMeta('labelsBox', t.labels);
+  document.getElementById('idxTitle').textContent = t.idxTitle;
+  document.getElementById('idxList').innerHTML = t.idx.map((txt,i)=>'<li><a href="#s'+(i+1)+'">'+txt+'</a></li>').join('');
+
+  document.querySelectorAll('[data-i18n-href]').forEach(a=>{ a.textContent = (lang==='en'?'↑ Back to index':lang==='es'?'↑ Volver al índice':'↑ Voltar ao índice'); });
+
+  document.getElementById('s1h').textContent=t.s1h; document.getElementById('s1p').textContent=t.s1p;
+  renderTable('s1table', t.s1table);
+
+  document.getElementById('s2h').textContent=t.s2h; document.getElementById('s2p').textContent=t.s2p;
+  document.getElementById('s21h').textContent=t.s21h; renderTheadRow('s21thead', t.s21thead); renderTable('s21table', t.s21table); document.getElementById('s21conf').textContent=t.s21conf;
+  document.getElementById('s22h').textContent=t.s22h; renderTheadRow('s22thead', t.s22thead); renderTable('s22table', t.s22table); document.getElementById('s22call').innerHTML=t.s22call;
+  document.getElementById('s23h').textContent=t.s23h; document.getElementById('s23p').textContent=t.s23p; document.getElementById('s23conf').textContent=t.s23conf; document.getElementById('s23call').innerHTML=t.s23call;
+  document.getElementById('s24h').textContent=t.s24h; renderFlow('s24flow', t.s24flow); document.getElementById('s24conf').textContent=t.s24conf; document.getElementById('s24call').innerHTML=t.s24call;
+  document.getElementById('s25h').textContent=t.s25h; renderFlow('s25flow', t.s25flow); document.getElementById('s25conf').textContent=t.s25conf; document.getElementById('s25call').innerHTML=t.s25call;
+
+  document.getElementById('s3h').textContent=t.s3h; document.getElementById('s3p').textContent=t.s3p;
+  renderTheadRow('s3thead', t.s3thead); renderTable('s3table', t.s3table); document.getElementById('s3call').innerHTML=t.s3call;
+  document.getElementById('s3robh').textContent=t.s3robh; renderList('s3roblist', t.s3roblist);
+
+  document.getElementById('s4h').textContent=t.s4h; document.getElementById('s4p').textContent=t.s4p;
+  renderIcons('s4icons', t.s4icons);
+  document.getElementById('s41h').textContent=t.s41h; renderTheadRow('s41thead', t.s41thead); renderTable('s41table', t.s41table);
+  document.getElementById('s42h').textContent=t.s42h; renderTheadRow('s42thead', t.s42thead); renderTable('s42table', t.s42table);
+
+  document.getElementById('s5h').textContent=t.s5h; document.getElementById('s5p').textContent=t.s5p;
+  document.getElementById('s51h').textContent=t.s51h; renderTheadRow('s51thead', t.s51thead); renderTable('s51table', t.s51table);
+  document.getElementById('s52h').textContent=t.s52h; renderTheadRow('s52thead', t.s52thead); renderTable('s52table', t.s52table); document.getElementById('s52call').textContent=t.s52call;
+  document.getElementById('s53h').textContent=t.s53h; renderTheadRow('s53thead', t.s53thead); renderTable('s53table', t.s53table);
+
+  document.getElementById('s6h').textContent=t.s6h; document.getElementById('s6p').textContent=t.s6p;
+  renderTheadRow('s6thead', t.s6thead);
+  renderTable('s6table', t.s6table.map(r=>[r[0],r[1],r[2],badgeFor(r[3],lang)]));
+  document.getElementById('s6call').innerHTML=t.s6call;
+
+  document.getElementById('s7h').textContent=t.s7h; document.getElementById('s7p').textContent=t.s7p;
+  document.getElementById('s71h').textContent=t.s71h; renderList('s71list', t.s71list);
+  document.getElementById('s72h').textContent=t.s72h; renderList('s72list', t.s72list);
+  document.getElementById('s73h').textContent=t.s73h; renderTheadRow('s73thead', t.s73thead); renderTable('s73table', t.s73table);
+
+  document.getElementById('s8h').textContent=t.s8h; document.getElementById('s8p').textContent=t.s8p;
+  document.getElementById('s81h').textContent=t.s81h; renderTheadRow('s81thead', t.s81thead); renderTable('s81table', t.s81table);
+  document.getElementById('s82h').textContent=t.s82h; renderTheadRow('s82thead', t.s82thead); renderTable('s82table', t.s82table); document.getElementById('s82call').textContent=t.s82call;
+
+  document.getElementById('s9h').textContent=t.s9h; document.getElementById('s9p').textContent=t.s9p;
+  document.getElementById('s9trh').textContent=t.s9trh; renderList('s9trlist', t.s9trlist);
+  document.getElementById('s9oih').textContent=t.s9oih; renderList('s9oilist', t.s9oilist); document.getElementById('s9call').textContent=t.s9call;
+
+  document.getElementById('footSources').innerHTML=t.footSources;
+  document.getElementById('footMeta').textContent=t.footMeta;
+
+  destroyCharts();
+  renderCharts(lang);
+
+  document.querySelectorAll('.lang-switch button').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('data-lang')===lang);
+  });
+}
+
+document.querySelectorAll('.lang-switch button').forEach(b=>{
+  b.addEventListener('click', ()=> render(b.getAttribute('data-lang')));
+});
+
+render('pt');
+</script>
+</body>
+</html>
