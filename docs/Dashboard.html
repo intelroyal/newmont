@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html>
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard AMBA — Trilíngue</title>
+<style>
+:root{--bg:#0b0c0f;--bg2:#14161b;--card:#1a1d23;--border:#2a2e37;--gold:#e8b23d;--gold2:#f5cc5c;--gold-dim:#8a6a1f;--text:#e8e6e0;--muted:#9aa0ab;--red:#e05a4e;--green:#5bbf7a;--orange:#e89a3d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;}
+header{background:linear-gradient(135deg,#14161b,#0b0c0f);border-bottom:2px solid var(--gold);padding:16px 24px;position:sticky;top:0;z-index:60;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+header h1{margin:0;font-size:1.15rem;color:var(--gold2);}
+header .sub{color:var(--muted);font-size:.75rem;margin-top:4px;}
+.langbar{display:flex;gap:6px;}
+.langbar button{background:#101216;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:16px;font-size:.75rem;cursor:pointer;font-weight:700;}
+.langbar button.active{background:var(--gold);color:#0b0c0f;border-color:var(--gold);}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:76px;z-index:55;}
+nav button{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 12px;border-radius:18px;font-size:.72rem;cursor:pointer;white-space:nowrap;}
+nav button.active{background:var(--gold);color:#0b0c0f;border-color:var(--gold);font-weight:700;}
+main{padding:20px;max-width:1300px;margin:0 auto;}
+.page{display:none;}
+.page.active{display:block;}
+h2.st{color:var(--gold2);border-bottom:1px solid var(--border);padding-bottom:7px;margin-top:0;font-size:1.05rem;}
+h3{color:var(--gold);font-size:.88rem;margin-bottom:6px;}
+.grid{display:grid;gap:12px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+@media(max-width:900px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.card.gb{border-color:var(--gold-dim);}
+.kpi{text-align:center;padding:14px 6px;}
+.kpi .val{font-size:1.5rem;font-weight:800;color:var(--gold2);}
+.kpi .lab{font-size:.65rem;color:var(--muted);margin-top:4px;text-transform:uppercase;}
+table{width:100%;border-collapse:collapse;font-size:.76rem;}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);}
+th{color:var(--gold2);background:#101216;font-size:.65rem;text-transform:uppercase;}
+tr:hover td{background:#1f222a;}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:.62rem;font-weight:700;}
+.b-high{background:rgba(224,90,78,.18);color:var(--red);border:1px solid var(--red);}
+.b-med{background:rgba(232,154,61,.18);color:var(--orange);border:1px solid var(--orange);}
+.bar-wrap{background:#101216;border-radius:6px;overflow:hidden;height:9px;margin-top:4px;}
+.bar{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold2));}
+.chart-row{display:grid;grid-template-columns:130px 1fr 55px;align-items:center;gap:7px;margin-bottom:7px;}
+.cl{font-size:.72rem;}
+.cv{font-size:.72rem;color:var(--gold2);font-weight:700;text-align:right;}
+ul{margin:6px 0;padding-left:16px;font-size:.78rem;line-height:1.45;}
+li{margin-bottom:4px;}
+.note{font-size:.7rem;color:var(--muted);font-style:italic;margin-top:8px;border-top:1px dashed var(--border);padding-top:7px;}
+.tag{display:inline-block;background:#101216;border:1px solid var(--border);color:var(--muted);font-size:.62rem;padding:2px 7px;border-radius:10px;margin:0 3px 3px 0;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+.flow .step{background:#101216;border:1px solid var(--gold-dim);border-radius:8px;padding:6px 10px;font-size:.72rem;}
+.flow .arrow{color:var(--gold);font-weight:700;}
+footer{text-align:center;padding:16px;color:var(--muted);font-size:.65rem;border-top:1px solid var(--border);}
+.toggle-box{cursor:pointer;}
+.toggle-head{display:flex;justify-content:space-between;align-items:center;}
+.toggle-body{display:none;margin-top:9px;}
+.toggle-box.open .toggle-body{display:block;}
+.toggle-arrow{color:var(--gold);transition:transform .2s;}
+.toggle-box.open .toggle-arrow{transform:rotate(90deg);}
+.prio-u{border-left:3px solid var(--red);}
+.prio-s{border-left:3px solid var(--orange);}
+.prio-m{border-left:3px solid var(--green);}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="hTitle"></h1>
+    <div class="sub" id="hSub"></div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="index.html" style="display:flex;align-items:center;gap:6px;background:#101216;border:1px solid var(--gold-dim);color:var(--gold2);text-decoration:none;padding:7px 14px;border-radius:6px;font-size:.78rem;font-weight:700;">← Index</a>
+    <div class="langbar" id="langBar"></div>
+  </div>
+</header>
+<nav id="navTabs"></nav>
+<main id="mainContent"></main>
+<footer id="footTxt"></footer>
+
+<script>
+const L = {};
+
+L.pt = {
+  title:"Dashboard — Segurança AMBA: Mobilidade, Viagens e Eventos",
+  sub:"Newmont Argentina · Expatriate Security Program · Revisão 5 · Data de referência: 01/12/2026 · Válido até 01/03/2027 · Cerro Negro fora de escopo",
+  foot:"Documento de uso interno · Royal American Group · Não substitui aconselhamento jurídico, médico ou de segurança licenciada",
+  tabs:["Resumo Executivo","Panorama CABA/Zona Norte","Mobilidade Segura","Viagens","Eventos Multitudinários","Matriz de Riscos","Residência/Hotel/Escola","Recomendações","Resposta a Incidentes","Gatilhos e Fontes"],
+  kpis:[["2,5/100k","Homicídios CABA (2025)"],["~15/dia","Roubos com moto em CABA"],["1,1/100k","Homicídios Vicente López"],["14","Sequestros extorsivos no país (2025)"]],
+  scopeTitle:"O que este dashboard cobre", scope:["Criminalidade em CABA e Zona Norte de Buenos Aires.","Deslocamento seguro: a pé, dirigindo, app/táxi, transporte público.","Viagens domésticas (ao site da mina) e internacionais.","Eventos multitudinários: shows, futebol, celebrações, greves.","Matriz de risco individual/familiar, residência, hotel e escola."],
+  scopeTag:"Cerro Negro e conflito regulatório: fora de escopo deste material",
+  msgTitle:"Mensagem central", msg:["<b>Risco do dia a dia é o roubo rápido, não a violência letal.</b> CABA teve 2,5 homicídios/100 mil hab. em 2025; Vicente López, 1,1.","A maioria dos roubos ocorre em pontos de parada: semáforos, portões, portas de restaurante, saídas de escola.","Em eventos de massa, a regra que mais reduz exposição é <b>sair antes</b> do fim.","Viagens são mais vulneráveis nas pontas: aeroporto, hotel e residência.","Vida em risco: <b>911</b> primeiro. Sem risco imediato: <b>SCC</b> primeiro."],
+  legendNote:"Legenda: [F] fato verificado · [C] informação da Newmont · [E] estimativa · [J] juízo profissional · [P] pendente de confirmação.",
+  natKpis:[["3,6/100k","Homicídios Argentina (2025)"],["4,4/100k","Homicídios Província de Bs. Aires"],["2,5/100k","Homicídios CABA"]],
+  crimeChartTitle:"Composição dos roubos em CABA (2025)",
+  crimeChart:[["Roubos com moto",100,"5.587"],["Roubos armados",99.6,"5.566"],["Furtos",100,"49.641"],["Furto de veículo",9.4,"524"]],
+  crimeNote:"Leitura: o perfil de crime em CABA é dominado por roubo rápido não-letal (moto, furto), não por confronto armado ou furto de veículo. [J]",
+  muniTitle:"Municípios da Zona Norte (2025)",
+  muniRows:[["Vicente López","3 (1,1)","1.113 (396,6)","−26,2%"],["Tigre","10 (2,2)","1.672 (374,3)","−20,8%"],["San Isidro","8 (2,7)","1.692 (572,1)","−22,2%"],["Pilar","12 (3,0)","1.582 (400,5)","−13,3%"],["Escobar","9 (3,5)","1.189 (463,2)","−10,4%"],["San Fernando","12 (7,0)","813 (476,8)","+10,6%"]],
+  muniHead:["Município","Homicídios (taxa/100k)","Roubos (taxa/100k)","Variação vs 2024"],
+  muniNote:"Vicente López teve a menor taxa total de criminalidade entre os 24 municípios do GBA (Infocielo). San Fernando subiu para 7,0/12 homicídios; furtos em Pilar +16,3%. Fonte: SNIC.",
+  bairroTitle:"Bairros de CABA (incidentes/1.000 residentes, 2025 — média: 38,5)",
+  bairros:[["Villa Urquiza",17.8,"21,0"],["Núñez",22.3,"26,2"],["Colegiales",22.4,"26,4"],["Caballito",22.8,"26,9"],["Belgrano",24.6,"29,0"],["Recoleta",26.6,"31,3"],["Saavedra",31.5,"37,1"],["Palermo",33.7,"39,7"],["Retiro",47.1,"55,4"],["Puerto Madero",55.9,"65,8"],["San Nicolás",100,"117,7"]],
+  bairroNote:"Taxas por população residente, não por quem circula — bairros comerciais (San Nicolás, Puerto Madero, Retiro) aparecem altos. Palermo tem o maior volume absoluto (9.807 casos). Fonte: Mapa do Delito CABA 2025.",
+  seqTitle:"Sequestro para resgate", seq:["14 casos no país em 2025 — menor número da série de 10 anos (294 em 2015); 9 ligados a crime organizado.","2026: 12 casos até 31/08, 9 na Província de Buenos Aires (UFECO).","[J] Raro para este perfil. O golpe mais frequente é a <b>falsa ligação de sequestro</b>, evitável com palavra-código familiar."],
+  ecoTitle:"Contexto econômico", eco:["Pobreza em 32,3% e desemprego em 7,9% no 1º sem. de 2026 — maior desemprego desde 2021 (INDEC).","[J] A deterioração social sustenta o crime oportunista contra o patrimônio nos subúrbios."],
+  mobNote:"Ponto-chave: quase todo roubo em deslocamento acontece num ponto de parada — semáforo, portão, porta de restaurante, saída de escola.",
+  mobHead:["Situação","Fazer","Evitar"],
+  mobRows:[
+    ["A pé","Celular guardado; fones baixo; carteira no bolso da frente; andar de frente para o trânsito","Usar celular na calçada e esquinas; andar distraído em ruas vazias à noite"],
+    ["Dirigindo","Portas/janelas trancadas antes de partir; distância do carro da frente no semáforo; bolsa fora de vista","Parar se algo bater no para-brisa ou indicarem pneu furado: seguir até local seguro"],
+    ["Chegando em casa","Observar entorno antes de parar; dar a volta no quarteirão se algo parecer estranho; fechar o portão ao entrar","Esperar no carro em frente à casa; chaveiro com nome/endereço"],
+    ["Panamericana/Zona Norte","Atenção no km 19 (Martínez–San Isidro) e na Rota 202","Mudança de faixa de última hora; parar no acostamento à noite"],
+    ["App e táxi","Reservar pelo app (conta corporativa); checar placa/motorista; sentar atrás","Carros oferecidos na rua ou saída de eventos; dar endereço de casa a estranhos"],
+    ["Estacionamento","Estacionamentos com vigilância; nada visível no banco; chaves de casa nunca no carro","'Trapitos' informais e ruas escuras perto de estádios/shows"],
+    ["Transporte público","Celular guardado perto das portas; mochila na frente no pico","Vagões vazios à noite; dormir no trajeto"],
+    ["Horários e áreas","Variar rotas/horários; caixas eletrônicos em agências/shoppings, de dia","Microcentro, Constitución, Once e terminais após 22h"]
+  ],
+  entraderaNote:"Zona Norte: a maior preocupação é a 'entradera' — assalto ao abrir o portão. Observar o entorno e dar a volta no quarteirão é a principal defesa.",
+  robTitle:"Se você for roubado",
+  robSteps:["1. Não resistir, sem movimentos bruscos","2. Entregar o bem — ele se repõe, uma vida não","3. Ligar para o 911, bloquear o celular e avisar o SCC"],
+  travNote:"A Newmont fornece sua própria logística até o site e de volta a Buenos Aires. Os pontos fracos estão nas pontas: aeroporto, hotel e residência.",
+  domTitle:"Viagem doméstica — ida e volta do site",
+  domHead:["Etapa","O que fazer"],
+  domRows:[
+    ["Antes","Confirmar voo/traslado com logística Newmont; compartilhar itinerário com família e SCC; nenhuma postagem antes/durante"],
+    ["Bagagem","Mão com essenciais (documentos, medicação, carregador, roupa de frio); etiquetas sem empresa/cargo; cópias separadas"],
+    ["Aeroportos","Apenas traslado da empresa ou app; nunca carona oferecida em voz alta no terminal"],
+    ["Rota Perito Moreno–mina (~60km)","Apenas com motorista da operação; check-in na ida e volta; seguir regras do acampamento"],
+    ["Clima e calendário","Vento forte e frio na Patagônia mesmo no verão; greve geral pode suspender voos; margem na volta"],
+    ["Saúde","Restrição médica exige autorização para viajar; seguro com evacuação aérea"]
+  ],
+  intlTitle:"Viagem internacional",
+  intlHead:["Etapa","O que fazer"],
+  intlRows:[
+    ["Chegada em Ezeiza","Traslado reservado, app (área designada) ou balcão oficial de táxi; nunca carro oferecido em voz alta"],
+    ["Bagagem despachada","Trancada, sem itens de valor; furtos ainda ocorrem em Ezeiza"],
+    ["Dinheiro","Trocar em casas de câmbio/bancos, nunca na rua; cartões e dinheiro separados"],
+    ["Documentos","Passaporte válido além da viagem; cópias digitais/impressas; contatos da embaixada"],
+    ["Dispositivos","VPN corporativa; nenhum Wi-Fi público para banco/e-mail; bloqueio remoto ativado"],
+    ["No destino","Verificar alerta de viagem do próprio país; hotel com cofre"],
+    ["Golpes de viagem","Desconfiar de mensagens urgentes pedindo taxa/multa; confirmar no app oficial da companhia"]
+  ],
+  evNote:"Nas celebrações do Obelisco (2022 e 2026), os confrontos começaram tarde da noite, quando a multidão diminuía: sair antes é a regra que mais reduz exposição.",
+  evHistTitle:"Eventos históricos (fatos verificados)",
+  evHist:["Título da Copa 2022: ~4 milhões nas ruas; à noite, 14 detidos e 21 policiais feridos no Obelisco.","Final da Copa 2026 (derrota p/ Espanha): confrontos ~23h45; ao menos 15 detidos, 7 policiais feridos.","Independiente x Universidad de Chile (20/08/2025): partida suspensa; 19 torcedores chilenos feridos (2 graves); ~100 detidos.","Controle de acesso: em 2024, 16M espectadores e 10,5M revistados — 1 em 3 sem revista.","Shows: quadrilhas de furto de celular; 12 'trapitos' detidos numa única noite do Coldplay no River.","Greves gerais: quatro sob o governo atual; em 19/02/2026 ônibus, trens e pilotos pararam.","Bloqueios de via: 3.893 no país em 2025, menor número desde 2011; 240 em CABA."],
+  evWhatTitle:"O que fazer em cada tipo de evento",
+  evWhatHead:["Evento","Antes","Durante","Saindo"],
+  evWhat:[
+    ["Show em estádio/arena","Só ingressos oficiais; combinar ponto de encontro","Celular em bolso frontal/bolsa fechada","Saia antes do fim ou espere a multidão diminuir"],
+    ["Futebol","Setor numerado, longe de torcidas organizadas; evitar clássicos","Longe das entradas da torcida visitante","Esperar liberação dos grupos organizados"],
+    ["Celebrações públicas","Decidir local/horário de saída com antecedência","Ficar nas bordas, nunca no centro","Saia antes da meia-noite"],
+    ["Marchas e datas políticas","Checar agenda do dia; evitar Congresso e Plaza de Mayo","Não filmar polícia/manifestantes","Reagendar compromissos no centro"]
+  ],
+  ruleBoxTitle:"Regra proposta à Newmont (a confirmar)",
+  ruleBoxText:"Shows e celebrações públicas liberados sob as regras acima; futebol apenas em setor numerado; clássicos e jogos de copa internacionais desencorajados.",
+  calTitle:"Calendário dentro do período de validade",
+  calHead:["Data","Evento","Efeito esperado"],
+  calRows:[
+    ["18–20/12/2026","Datas usuais de grandes marchas","Centro de Buenos Aires fechado à tarde"],
+    ["24–25/12 e 31/12–01/01","Feriados de fim de ano","Aeroportos e rotas movimentadas"],
+    ["Janeiro/2027","Alta temporada de verão","Tráfego intenso nas rotas patagônicas; hotéis cheios"],
+    ["08–09/02/2027","Feriado de Carnaval","Feriado prolongado; deslocamento em massa"],
+    ["Sem data","Greve geral prevista para dezembro [P]","Sem ônibus, trens ou voos comerciais nesse dia"]
+  ],
+  matrixNote:"Escala: Muito provável/Provável/Possível/Improvável/Raro × Baixo/Médio/Alto/Crítico. Nível final é juízo qualitativo.",
+  matrixHead:["Risco","Probabilidade","Impacto","Nível"],
+  matrixRows:[
+    ["Roubo de moto e no trânsito","Muito provável","Médio a alto","Alto"],
+    ["Dirigir sozinho","Provável","Médio","Alto"],
+    ["Golpe 'boa-noite Cinderela'/apps de encontro","Possível","Alto","Médio"],
+    ["Fase de hotel","Possível","Médio","Médio"],
+    ["Shows, futebol e celebrações","Possível","Médio a alto","Médio"],
+    ["Residência e equipe doméstica","Improvável","Alto se houver criança","Médio"],
+    ["Protestos em Buenos Aires","Muito provável","Baixo a médio","Médio"],
+    ["Sequestro para resgate","Raro","Crítico","Médio"],
+    ["Saúde e acesso a atendimento","Possível","Alto","Médio"]
+  ],
+  matrixNote2:"Correção aplicada: 'dirigir sozinho' em 'Provável' (não 'muito provável'); 'sequestro para resgate' com impacto 'Crítico'.",
+  moradiaTitle:"Critérios gerais de moradia",
+  moradia:["Rua movimentada, com porteiro ou controle de acesso; afastada de assentamentos informais.","Garagem com acesso direto ou portão rápido, para que ninguém espere na calçada.","Rotas para escola/escritório sem trechos longos de baixa visibilidade; rota alternativa conhecida.","Na Província e outras cidades, usar a taxa de criminalidade local, nunca a de CABA."],
+  hotelTitle:"Fase de hotel", hotel:["Valores no cofre.","Não compartilhar empresa, cargo ou rotina com a recepção.","Quarto acima do andar térreo quando possível.","Apenas transporte credenciado."],
+  resTitle:"Residência", res:["A avaliação de risco da Newmont é o controle principal; os critérios de moradia podem apoiá-la.","Equipe doméstica e motoristas verificados conforme a lei argentina, com consentimento formal.","Até a residência ser aprovada, o expatriado permanece em hotel."],
+  schoolTitle:"Escola", school:["Retirada por código e por um segundo adulto autorizado.","A escola não precisa saber o cargo dos pais."],
+  recUrgTitle:"Imediato (primeiros dias)",
+  recUrg:["Kit do primeiro dia: contatos SCC e segurança de expatriados; embaixada de referência; palavra-código familiar; regras de hotel e direção; entregue na chegada.","Toda pessoa sabe onde está sua embaixada/consulado e salva o telefone de emergência.","Regras de direção: portas trancadas, janelas fechadas, celular fora da mão nos semáforos, distância do carro da frente, não parar se algo bater no para-brisa."],
+  recShortTitle:"Curto prazo (30 dias)",
+  recShort:["Carteira de motorista: estrangeiros trocam a licença do país de origem por uma argentina; regras variam por cidade/província.","Regra de eventos de massa: shows/celebrações liberados sob protocolo; futebol só setor numerado; clássicos desencorajados (a confirmar).","Ordem de treinamento sugerida: crime CABA/Zona Norte → deslocamento → viagens → eventos → depois hotel, falso sequestro e fraude de pagamento.","Seguir o calendário de greves/marchas (Seção 5) e deixar margem de viagem em 18–20/dez e feriados.","Seguro com cobertura médica e evacuação aérea para funcionários e dependentes."],
+  recMedTitle:"Médio prazo (90 dias)",
+  recMed:["Confirmação dupla para qualquer mudança de conta bancária de fornecedor; nenhuma aprovação de pagamento por mensagem pessoal.","Gestão de dispositivo móvel (MDM) para quem viaja ao site ou aprova pagamentos.","Alerta interno contra ofertas de emprego falsas e fornecedores falsos usando o nome da Newmont.","Sem 'inteligência' informal sobre sindicalistas/autoridades; sem segurança privada armada em via pública sem licença provincial."],
+  callTitle:"Quem chamar primeiro",
+  callSteps:["Vida em risco → 911 primeiro, depois SCC","Sem risco imediato → SCC primeiro"],
+  incHead:["Situação","1º passo","2º passo"],
+  incRows:[
+    ["Roubo em andamento","Entregar o bem; não perseguir","911; bloqueio remoto; avisar o SCC"],
+    ["Suspeita de golpe (drink spiking)","Não ficar sozinho; 911 e hospital","Não assinar nada; não pagar 'acordo'"],
+    ["Ligação de falso sequestro","Desligar; ligar para o número salvo; usar palavra-código","Vítima real: 911. Sem vítima: SCC. Nunca pagar"],
+    ["Multidão fica violenta","Mover-se para as bordas, longe das linhas policiais","Saída pela rota acordada; reagrupar no ponto de encontro"],
+    ["Acidente na rota Perito Moreno–mina","Rádio/base, SCC e 911","Seguro e evacuação"],
+    ["Protesto ou bloqueio","Desviar; nunca cruzar linha policial","Reagendar"],
+    ["Passaporte perdido","Embaixada/consulado; boletim de ocorrência","Usar cópias digitais já separadas"],
+    ["Emergência nacional","Ficar em local seguro; avisar o SCC","Seguir orientação da embaixada e da empresa"]
+  ],
+  contTitle:"Contatos",
+  cont:[["SCC — Centro de Controle de Segurança (24h)","+54 9 11 6924-5929"],["Segurança de expatriados e visitantes","+54 9 11 2679-7298"],["Polícia","911 / 101"],["Bombeiros","100"],["Emergência médica","107 [P]"],["Embaixada/consulado de referência","Por pessoa"]],
+  famTitle:"Mensagem para as famílias",
+  famText:"Buenos Aires tem baixa violência letal pelo padrão regional, mas o roubo rápido faz parte do cotidiano. Isso se reduz com hábito, não com medo. Se algo sair do script: vida em risco, 911 primeiro; caso contrário, SCC primeiro.",
+  trigTitle:"Gatilhos de revisão",
+  trig:["Greve geral convocada, ou pilotos em ação reivindicatória.","Incidente envolvendo expatriado ou dependente, em qualquer local.","Executivo ou familiar citado em mídia ou conteúdo político.","Bloqueio de via ou evento climático fecha acesso a Perito Moreno ou ao site.","Incêndio ou fumaça fecha aeroportos ou rotas usadas pelo programa.","País de origem muda alerta de viagem ou regras de entrada.","Novos dados do SNIC ou Mapa do Delito de CABA mudam a referência da Seção 2."],
+  pendTitle:"Itens pendentes [P]",
+  pend:["Nacionalidades de expatriados e dependentes (embaixadas, carteira de motorista).","Política da Newmont para shows, futebol e celebrações públicas.","Operação do 911 em Santa Cruz e cobertura do 107 na região da mina.","Data da greve geral prevista para dezembro de 2026."],
+  sourcesTitle:"Fontes",
+  sources:["SNIC — estatísticas nacionais 2025","SNIC — relatório Província de Bs. Aires 2025","Mapa do Delito CABA 2025","Mudafy","Infocielo","iProfesional","UFECO","UADE","La Capital","Infobae","Diario de Cuyo","Pauta","ESPN","Chequeado","Noticias NQN","Contexto Tucumán","Sir Chandler","Economis","Translayte","argentina.gob.ar","INDEC"],
+  finalNote:"Este documento não substitui aconselhamento jurídico argentino, avaliação médica, prestador de segurança licenciado na província ou orientação das autoridades competentes. Revisão programada até 01/03/2027 ou imediatamente diante de qualquer gatilho acima."
+};
+
+L.es = {
+  title:"Panel — Seguridad AMBA: Movilidad, Viajes y Eventos",
+  sub:"Newmont Argentina · Expatriate Security Program · Revisión 5 · Fecha de referencia: 01/12/2026 · Vigente hasta 01/03/2027 · Cerro Negro fuera de alcance",
+  foot:"Documento de uso interno · Royal American Group · No sustituye asesoría legal, médica ni de seguridad con licencia",
+  tabs:["Resumen Ejecutivo","Panorama CABA/Zona Norte","Movilidad Segura","Viajes","Eventos Multitudinarios","Matriz de Riesgos","Residencia/Hotel/Escuela","Recomendaciones","Respuesta a Incidentes","Disparadores y Fuentes"],
+  kpis:[["2,5/100k","Homicidios CABA (2025)"],["~15/día","Robos con moto en CABA"],["1,1/100k","Homicidios Vicente López"],["14","Secuestros extorsivos en el país (2025)"]],
+  scopeTitle:"Qué cubre este panel", scope:["Criminalidad en CABA y Zona Norte de Buenos Aires.","Desplazamiento seguro: a pie, conduciendo, app/taxi, transporte público.","Viajes domésticos (al sitio de la mina) e internacionales.","Eventos multitudinarios: shows, fútbol, celebraciones, huelgas.","Matriz de riesgo individual/familiar, residencia, hotel y escuela."],
+  scopeTag:"Cerro Negro y conflicto regulatorio: fuera de alcance de este material",
+  msgTitle:"Mensaje central", msg:["<b>El riesgo cotidiano es el robo rápido, no la violencia letal.</b> CABA tuvo 2,5 homicidios/100 mil hab. en 2025; Vicente López, 1,1.","La mayoría de los robos ocurre en puntos de parada: semáforos, portones, puertas de restaurante, salidas de escuela.","En eventos masivos, la regla que más reduce la exposición es <b>salir antes</b> del final.","Los viajes son más vulnerables en los extremos: aeropuerto, hotel y residencia.","Vida en riesgo: <b>911</b> primero. Sin riesgo inmediato: <b>SCC</b> primero."],
+  legendNote:"Leyenda: [F] hecho verificado · [C] información de Newmont · [E] estimación · [J] juicio profesional · [P] pendiente de confirmación.",
+  natKpis:[["3,6/100k","Homicidios Argentina (2025)"],["4,4/100k","Homicidios Provincia de Bs. Aires"],["2,5/100k","Homicidios CABA"]],
+  crimeChartTitle:"Composición de los robos en CABA (2025)",
+  crimeChart:[["Robos con moto",100,"5.587"],["Robos armados",99.6,"5.566"],["Hurtos",100,"49.641"],["Hurto de vehículo",9.4,"524"]],
+  crimeNote:"Lectura: el perfil de delito en CABA está dominado por el robo rápido no letal (moto, hurto), no por enfrentamiento armado o robo de vehículo. [J]",
+  muniTitle:"Municipios de la Zona Norte (2025)",
+  muniRows:[["Vicente López","3 (1,1)","1.113 (396,6)","−26,2%"],["Tigre","10 (2,2)","1.672 (374,3)","−20,8%"],["San Isidro","8 (2,7)","1.692 (572,1)","−22,2%"],["Pilar","12 (3,0)","1.582 (400,5)","−13,3%"],["Escobar","9 (3,5)","1.189 (463,2)","−10,4%"],["San Fernando","12 (7,0)","813 (476,8)","+10,6%"]],
+  muniHead:["Municipio","Homicidios (tasa/100k)","Robos (tasa/100k)","Variación vs 2024"],
+  muniNote:"Vicente López tuvo la menor tasa total de criminalidad entre los 24 municipios del GBA (Infocielo). San Fernando subió a 7,0/12 homicidios; hurtos en Pilar +16,3%. Fuente: SNIC.",
+  bairroTitle:"Barrios de CABA (incidentes/1.000 residentes, 2025 — media: 38,5)",
+  bairros:[["Villa Urquiza",17.8,"21,0"],["Núñez",22.3,"26,2"],["Colegiales",22.4,"26,4"],["Caballito",22.8,"26,9"],["Belgrano",24.6,"29,0"],["Recoleta",26.6,"31,3"],["Saavedra",31.5,"37,1"],["Palermo",33.7,"39,7"],["Retiro",47.1,"55,4"],["Puerto Madero",55.9,"65,8"],["San Nicolás",100,"117,7"]],
+  bairroNote:"Tasas por población residente, no por quienes circulan — barrios comerciales (San Nicolás, Puerto Madero, Retiro) aparecen altos. Palermo tiene el mayor volumen absoluto (9.807 casos). Fuente: Mapa del Delito CABA 2025.",
+  seqTitle:"Secuestro extorsivo", seq:["14 casos en el país en 2025 — el menor número de la serie de 10 años (294 en 2015); 9 vinculados al crimen organizado.","2026: 12 casos hasta el 31/08, 9 en la Provincia de Buenos Aires (UFECO).","[J] Raro para este perfil. El engaño más frecuente es la <b>falsa llamada de secuestro</b>, evitable con palabra clave familiar."],
+  ecoTitle:"Contexto económico", eco:["Pobreza en 32,3% y desempleo en 7,9% en el primer semestre de 2026 — el mayor desempleo desde 2021 (INDEC).","[J] El deterioro social sostiene el delito oportunista contra el patrimonio en los suburbios."],
+  mobNote:"Punto clave: casi todo robo en desplazamiento ocurre en un punto de parada — semáforo, portón, puerta de restaurante, salida de escuela.",
+  mobHead:["Situación","Hacer","Evitar"],
+  mobRows:[
+    ["A pie","Celular guardado; auriculares bajos; billetera en el bolsillo delantero; caminar de frente al tránsito","Usar el celular en la vereda y esquinas; caminar distraído en calles vacías de noche"],
+    ["Conduciendo","Puertas/ventanas cerradas antes de salir; distancia del auto de adelante en el semáforo; bolso fuera de vista","Detenerse si algo golpea el parabrisas o indican una rueda pinchada: seguir hasta un lugar seguro"],
+    ["Llegando a casa","Observar el entorno antes de detenerse; dar la vuelta a la cuadra si algo parece raro; cerrar el portón al entrar","Esperar en el auto frente a la casa; llavero con nombre/dirección"],
+    ["Panamericana/Zona Norte","Atención en el km 19 (Martínez–San Isidro) y en la Ruta 202","Cambio de carril de último momento; detenerse en la banquina de noche"],
+    ["App y taxi","Reservar por app (cuenta corporativa); verificar patente/conductor; sentarse atrás","Autos ofrecidos en la calle o salida de eventos; dar la dirección de casa a desconocidos"],
+    ["Estacionamiento","Estacionamientos con vigilancia; nada visible en el asiento; llaves de casa nunca en el auto","'Trapitos' informales y calles oscuras cerca de estadios/shows"],
+    ["Transporte público","Celular guardado cerca de las puertas; mochila adelante en hora pico","Vagones vacíos de noche; dormirse en el trayecto"],
+    ["Horarios y zonas","Variar rutas/horarios; cajeros en bancos/shoppings, de día","Microcentro, Constitución, Once y terminales después de las 22h"]
+  ],
+  entraderaNote:"Zona Norte: la mayor preocupación es la 'entradera' — asalto al abrir el portón. Observar el entorno y dar la vuelta a la cuadra es la principal defensa.",
+  robTitle:"Si lo roban",
+  robSteps:["1. No resistirse, sin movimientos bruscos","2. Entregar el bien — se reemplaza, una vida no","3. Llamar al 911, bloquear el celular y avisar al SCC"],
+  travNote:"Newmont provee su propia logística hasta el sitio y de vuelta a Buenos Aires. Los puntos débiles están en los extremos: aeropuerto, hotel y residencia.",
+  domTitle:"Viaje doméstico — ida y vuelta al sitio",
+  domHead:["Etapa","Qué hacer"],
+  domRows:[
+    ["Antes","Confirmar vuelo/traslado con logística de Newmont; compartir itinerario con familia y SCC; ninguna publicación antes/durante"],
+    ["Equipaje","De mano con esenciales (documentos, medicación, cargador, ropa de abrigo); etiquetas sin empresa/cargo; copias separadas"],
+    ["Aeropuertos","Solo traslado de la empresa o app; nunca un auto ofrecido en voz alta en la terminal"],
+    ["Ruta Perito Moreno–mina (~60km)","Solo con conductor de la operación; check-in a la ida y vuelta; seguir reglas del campamento"],
+    ["Clima y calendario","Viento fuerte y frío en la Patagonia aun en verano; huelga general puede suspender vuelos; margen al regreso"],
+    ["Salud","Restricción médica requiere autorización para viajar; seguro con evacuación aérea"]
+  ],
+  intlTitle:"Viaje internacional",
+  intlHead:["Etapa","Qué hacer"],
+  intlRows:[
+    ["Llegada a Ezeiza","Traslado reservado, app (área designada) o mostrador oficial de taxi; nunca auto ofrecido en voz alta"],
+    ["Equipaje despachado","Cerrado con llave, sin objetos de valor; aún ocurren hurtos en Ezeiza"],
+    ["Dinero","Cambiar en casas de cambio/bancos, nunca en la calle; tarjetas y dinero separados"],
+    ["Documentos","Pasaporte válido más allá del viaje; copias digitales/impresas; contactos de la embajada"],
+    ["Dispositivos","VPN corporativa; ningún Wi-Fi público para banco/correo; bloqueo remoto activado"],
+    ["En destino","Verificar alerta de viaje del propio país; hotel con caja fuerte"],
+    ["Estafas de viaje","Desconfiar de mensajes urgentes pidiendo tasa/multa; confirmar en la app oficial de la compañía"]
+  ],
+  evNote:"En las celebraciones del Obelisco (2022 y 2026), los enfrentamientos comenzaron tarde en la noche, cuando la multitud disminuía: salir antes es la regla que más reduce la exposición.",
+  evHistTitle:"Eventos históricos (hechos verificados)",
+  evHist:["Título del Mundial 2022: ~4 millones en las calles; de noche, 14 detenidos y 21 policías heridos en el Obelisco.","Final del Mundial 2026 (derrota ante España): enfrentamientos ~23:45; al menos 15 detenidos, 7 policías heridos.","Independiente vs Universidad de Chile (20/08/2025): partido suspendido; 19 hinchas chilenos heridos (2 graves); ~100 detenidos.","Control de acceso: en 2024, 16M espectadores y 10,5M requisados — 1 de cada 3 sin requisa.","Shows: bandas de hurto de celulares; 12 'trapitos' detenidos en una sola noche del show de Coldplay en River.","Huelgas generales: cuatro bajo el gobierno actual; el 19/02/2026 pararon colectivos, trenes y pilotos.","Cortes de ruta: 3.893 en el país en 2025, el menor número desde 2011; 240 en CABA."],
+  evWhatTitle:"Qué hacer en cada tipo de evento",
+  evWhatHead:["Evento","Antes","Durante","Al salir"],
+  evWhat:[
+    ["Show en estadio/arena","Solo entradas oficiales; acordar punto de encuentro","Celular en bolsillo delantero/bolso cerrado","Salga antes del final o espere que disminuya la multitud"],
+    ["Fútbol","Sector numerado, lejos de hinchadas organizadas; evitar clásicos","Lejos de las entradas de la hinchada visitante","Esperar la liberación de los grupos organizados"],
+    ["Celebraciones públicas","Decidir lugar/horario de salida con anticipación","Mantenerse en los bordes, nunca en el centro","Salga antes de la medianoche"],
+    ["Marchas y fechas políticas","Verificar la agenda del día; evitar Congreso y Plaza de Mayo","No filmar a la policía/manifestantes","Reprogramar compromisos en el centro"]
+  ],
+  ruleBoxTitle:"Regla propuesta a Newmont (a confirmar)",
+  ruleBoxText:"Shows y celebraciones públicas permitidos bajo las reglas anteriores; fútbol solo en sector numerado; clásicos y partidos de copas internacionales desalentados.",
+  calTitle:"Calendario dentro del período de vigencia",
+  calHead:["Fecha","Evento","Efecto esperado"],
+  calRows:[
+    ["18–20/12/2026","Fechas habituales de grandes marchas","Centro de Buenos Aires cerrado por la tarde"],
+    ["24–25/12 y 31/12–01/01","Feriados de fin de año","Aeropuertos y rutas con mucho tránsito"],
+    ["Enero/2027","Temporada alta de verano","Tránsito intenso en las rutas patagónicas; hoteles llenos"],
+    ["08–09/02/2027","Feriado de Carnaval","Feriado prolongado; desplazamiento masivo"],
+    ["Sin fecha","Huelga general prevista para diciembre [P]","Sin colectivos, trenes ni vuelos comerciales ese día"]
+  ],
+  matrixNote:"Escala: Muy probable/Probable/Posible/Improbable/Raro × Bajo/Medio/Alto/Crítico. El nivel final es un juicio cualitativo.",
+  matrixHead:["Riesgo","Probabilidad","Impacto","Nivel"],
+  matrixRows:[
+    ["Robo en moto y en tránsito","Muy probable","Medio a alto","Alto"],
+    ["Conducir solo","Probable","Medio","Alto"],
+    ["Estafa 'Cenicienta'/apps de citas","Posible","Alto","Medio"],
+    ["Fase de hotel","Posible","Medio","Medio"],
+    ["Shows, fútbol y celebraciones","Posible","Medio a alto","Medio"],
+    ["Residencia y personal doméstico","Improbable","Alto si hay niños","Medio"],
+    ["Protestas en Buenos Aires","Muy probable","Bajo a medio","Medio"],
+    ["Secuestro extorsivo","Raro","Crítico","Medio"],
+    ["Salud y acceso a atención","Posible","Alto","Medio"]
+  ],
+  matrixNote2:"Corrección aplicada: 'conducir solo' en 'Probable' (no 'muy probable'); 'secuestro extorsivo' con impacto 'Crítico'.",
+  moradiaTitle:"Criterios generales de vivienda",
+  moradia:["Calle transitada, con portero o control de acceso; alejada de asentamientos informales.","Garaje con acceso directo o portón rápido, para que nadie espere en la vereda.","Rutas a la escuela/oficina sin tramos largos de baja visibilidad; ruta alternativa conocida.","En la Provincia y otras ciudades, usar la tasa de criminalidad local, nunca la de CABA."],
+  hotelTitle:"Fase de hotel", hotel:["Objetos de valor en la caja fuerte.","No compartir empresa, cargo ni rutina con la recepción.","Habitación por encima de la planta baja cuando sea posible.","Solo transporte acreditado."],
+  resTitle:"Residencia", res:["La evaluación de riesgo de Newmont es el control principal; los criterios de vivienda pueden apoyarla.","Personal doméstico y conductores verificados según la ley argentina, con consentimiento formal.","Hasta que la residencia sea aprobada, el expatriado permanece en hotel."],
+  schoolTitle:"Escuela", school:["Retiro por código y por un segundo adulto autorizado.","La escuela no necesita saber el cargo de los padres."],
+  recUrgTitle:"Inmediato (primeros días)",
+  recUrg:["Kit del primer día: contactos SCC y seguridad de expatriados; embajada de referencia; palabra clave familiar; reglas de hotel y conducción; entregado a la llegada.","Cada persona sabe dónde está su embajada/consulado y guarda el teléfono de emergencia.","Reglas de conducción: puertas cerradas, ventanas cerradas, celular fuera de la mano en semáforos, distancia del auto de adelante, no detenerse si algo golpea el parabrisas."],
+  recShortTitle:"Corto plazo (30 días)",
+  recShort:["Licencia de conducir: extranjeros canjean la licencia del país de origen por una argentina; las reglas varían por ciudad/provincia.","Regla de eventos masivos: shows/celebraciones permitidos bajo protocolo; fútbol solo sector numerado; clásicos desalentados (a confirmar).","Orden de capacitación sugerido: delito CABA/Zona Norte → desplazamiento → viajes → eventos → luego hotel, falso secuestro y fraude de pago.","Seguir el calendario de huelgas/marchas (Sección 5) y dejar margen de viaje el 18–20/dic y feriados.","Seguro con cobertura médica y evacuación aérea para empleados y dependientes."],
+  recMedTitle:"Mediano plazo (90 días)",
+  recMed:["Confirmación doble para cualquier cambio de cuenta bancaria de proveedor; ninguna aprobación de pago por mensaje personal.","Gestión de dispositivos móviles (MDM) para quienes viajan al sitio o aprueban pagos.","Alerta interna contra ofertas de empleo falsas y proveedores falsos usando el nombre de Newmont.","Sin 'inteligencia' informal sobre sindicalistas/autoridades; sin seguridad privada armada en vía pública sin licencia provincial."],
+  callTitle:"A quién llamar primero",
+  callSteps:["Vida en riesgo → 911 primero, luego SCC","Sin riesgo inmediato → SCC primero"],
+  incHead:["Situación","1er paso","2do paso"],
+  incRows:[
+    ["Robo en curso","Entregar el bien; no perseguir","911; bloqueo remoto; avisar al SCC"],
+    ["Sospecha de estafa (drink spiking)","No quedarse solo; 911 y hospital","No firmar nada; no pagar 'acuerdo'"],
+    ["Llamada de falso secuestro","Colgar; llamar al número guardado; usar palabra clave","Víctima real: 911. Sin víctima: SCC. Nunca pagar"],
+    ["La multitud se vuelve violenta","Moverse hacia los bordes, lejos de las líneas policiales","Salida por la ruta acordada; reagruparse en el punto de encuentro"],
+    ["Accidente en la ruta Perito Moreno–mina","Radio/base, SCC y 911","Seguro y evacuación"],
+    ["Protesta o corte","Desviar; nunca cruzar la línea policial","Reprogramar"],
+    ["Pasaporte perdido","Embajada/consulado; denuncia policial","Usar copias digitales ya separadas"],
+    ["Emergencia nacional","Permanecer en un lugar seguro; avisar al SCC","Seguir la orientación de la embajada y la empresa"]
+  ],
+  contTitle:"Contactos",
+  cont:[["SCC — Centro de Control de Seguridad (24h)","+54 9 11 6924-5929"],["Seguridad de expatriados y visitantes","+54 9 11 2679-7298"],["Policía","911 / 101"],["Bomberos","100"],["Emergencia médica","107 [P]"],["Embajada/consulado de referencia","Por persona"]],
+  famTitle:"Mensaje para las familias",
+  famText:"Buenos Aires tiene baja violencia letal según el estándar regional, pero el robo rápido es parte de la vida cotidiana. Esto se reduce con el hábito, no con el miedo. Si algo se sale del guion: vida en riesgo, 911 primero; de lo contrario, SCC primero.",
+  trigTitle:"Disparadores de revisión",
+  trig:["Huelga general convocada, o pilotos en acción reivindicativa.","Incidente que involucre a un expatriado o dependiente, en cualquier lugar.","Ejecutivo o familiar citado en medios o contenido político.","Corte de ruta o evento climático cierra el acceso a Perito Moreno o al sitio.","Incendio o humo cierra aeropuertos o rutas usadas por el programa.","El país de origen cambia la alerta de viaje o las reglas de entrada.","Nuevos datos del SNIC o Mapa del Delito de CABA cambian la referencia de la Sección 2."],
+  pendTitle:"Elementos pendientes [P]",
+  pend:["Nacionalidades de expatriados y dependientes (embajadas, licencia de conducir).","Política de Newmont para shows, fútbol y celebraciones públicas.","Operación del 911 en Santa Cruz y cobertura del 107 en la región de la mina.","Fecha de la huelga general prevista para diciembre de 2026."],
+  sourcesTitle:"Fuentes",
+  sources:["SNIC — estadísticas nacionales 2025","SNIC — informe Provincia de Bs. Aires 2025","Mapa del Delito CABA 2025","Mudafy","Infocielo","iProfesional","UFECO","UADE","La Capital","Infobae","Diario de Cuyo","Pauta","ESPN","Chequeado","Noticias NQN","Contexto Tucumán","Sir Chandler","Economis","Translayte","argentina.gob.ar","INDEC"],
+  finalNote:"Este documento no sustituye asesoría legal argentina, evaluación médica, proveedor de seguridad con licencia provincial u orientación de las autoridades competentes. Revisión programada hasta el 01/03/2027 o de inmediato ante cualquier disparador anterior."
+};
+
+L.en = {
+  title:"Dashboard — AMBA Security: Mobility, Travel & Events",
+  sub:"Newmont Argentina · Expatriate Security Program · Revision 5 · Reference date: 12/01/2026 · Valid until 03/01/2027 · Cerro Negro out of scope",
+  foot:"Internal use document · Royal American Group · Does not replace legal, medical or licensed security advice",
+  tabs:["Executive Summary","CABA/North Zone Panorama","Safe Mobility","Travel","Mass Events","Risk Matrix","Housing/Hotel/School","Recommendations","Incident Response","Triggers & Sources"],
+  kpis:[["2.5/100k","CABA Homicides (2025)"],["~15/day","Motorcycle robberies in CABA"],["1.1/100k","Vicente López Homicides"],["14","Extortive kidnappings nationwide (2025)"]],
+  scopeTitle:"What this dashboard covers", scope:["Crime in CABA and the North Zone of Buenos Aires.","Safe mobility: walking, driving, app/taxi, public transport.","Domestic travel (to the mine site) and international travel.","Mass events: concerts, football, celebrations, strikes.","Individual/family risk matrix, housing, hotel and school."],
+  scopeTag:"Cerro Negro and the regulatory conflict: out of scope for this material",
+  msgTitle:"Core message", msg:["<b>The everyday risk is fast robbery, not lethal violence.</b> CABA had 2.5 homicides/100k in 2025; Vicente López, 1.1.","Most robberies occur at stopping points: traffic lights, gates, restaurant doors, school pick-up lines.","For mass events, the rule that most reduces exposure is <b>leaving before</b> the end.","Travel is most vulnerable at the edges: airport, hotel and residence.","Life at risk: call <b>911</b> first. No immediate risk: call the <b>SCC</b> first."],
+  legendNote:"Legend: [F] verified fact · [C] information provided by Newmont · [E] estimate · [J] professional judgment · [P] pending confirmation.",
+  natKpis:[["3.6/100k","Argentina Homicides (2025)"],["4.4/100k","Buenos Aires Province Homicides"],["2.5/100k","CABA Homicides"]],
+  crimeChartTitle:"Robbery composition in CABA (2025)",
+  crimeChart:[["Motorcycle robberies",100,"5,587"],["Armed robberies",99.6,"5,566"],["Petty theft",100,"49,641"],["Vehicle theft",9.4,"524"]],
+  crimeNote:"Reading: CABA's crime profile is dominated by fast, non-lethal robbery (motorcycle, petty theft), not armed confrontation or vehicle theft. [J]",
+  muniTitle:"North Zone municipalities (2025)",
+  muniRows:[["Vicente López","3 (1.1)","1,113 (396.6)","−26.2%"],["Tigre","10 (2.2)","1,672 (374.3)","−20.8%"],["San Isidro","8 (2.7)","1,692 (572.1)","−22.2%"],["Pilar","12 (3.0)","1,582 (400.5)","−13.3%"],["Escobar","9 (3.5)","1,189 (463.2)","−10.4%"],["San Fernando","12 (7.0)","813 (476.8)","+10.6%"]],
+  muniHead:["Municipality","Homicides (rate/100k)","Robberies (rate/100k)","Change vs 2024"],
+  muniNote:"Vicente López had the lowest overall crime rate among the 24 Greater Buenos Aires municipalities (Infocielo). San Fernando rose to 7.0/12 homicides; theft in Pilar +16.3%. Source: SNIC.",
+  bairroTitle:"CABA neighborhoods (incidents/1,000 residents, 2025 — average: 38.5)",
+  bairros:[["Villa Urquiza",17.8,"21.0"],["Núñez",22.3,"26.2"],["Colegiales",22.4,"26.4"],["Caballito",22.8,"26.9"],["Belgrano",24.6,"29.0"],["Recoleta",26.6,"31.3"],["Saavedra",31.5,"37.1"],["Palermo",33.7,"39.7"],["Retiro",47.1,"55.4"],["Puerto Madero",55.9,"65.8"],["San Nicolás",100,"117.7"]],
+  bairroNote:"Rates are per resident population, not per people moving through — commercial/tourist neighborhoods (San Nicolás, Puerto Madero, Retiro) appear high. Palermo has the highest absolute volume (9,807 cases). Source: CABA Crime Map 2025.",
+  seqTitle:"Kidnapping for ransom", seq:["14 cases nationwide in 2025 — the lowest figure in the 10-year series (294 in 2015); 9 linked to organized crime.","2026: 12 cases through 08/31, 9 in Buenos Aires Province (UFECO).","[J] Rare for this profile. The most frequent scam is the <b>fake kidnapping call</b>, preventable with a family code word."],
+  ecoTitle:"Economic context", eco:["Poverty at 32.3% and unemployment at 7.9% in H1 2026 — the highest unemployment since 2021 (INDEC).","[J] Social deterioration sustains opportunistic property crime in the suburbs."],
+  mobNote:"Key point: almost every robbery during movement happens at a stopping point — traffic light, gate, restaurant door, school pick-up line.",
+  mobHead:["Situation","Do","Avoid"],
+  mobRows:[
+    ["Walking","Phone put away; headphones low; wallet in front pocket; walk facing traffic","Using the phone on the sidewalk and at corners; walking distracted on empty streets at night"],
+    ["Driving","Doors/windows locked before leaving; keep distance from the car ahead at lights; bags out of sight","Stopping if something hits the windshield or they signal a flat tire: drive on to a safe location"],
+    ["Arriving home","Scan the surroundings before stopping; circle the block if something feels off; close the gate immediately","Waiting in the car outside the house; keychains with name/address"],
+    ["Panamericana/North Zone","Extra caution at km 19 (Martínez–San Isidro) and the Route 202 interchange","Last-minute lane changes near exits; stopping on the shoulder at night"],
+    ["App and taxi","Book via app (corporate account preferred); check plate/driver; sit in the back seat","Cars offered on the street or outside events; giving your home address to strangers"],
+    ["Parking","Supervised parking lots; nothing visible on the seat; house keys never left in the car","Informal 'trapitos' and dark streets near stadiums/concerts"],
+    ["Public transport","Phone put away near doors; backpack worn in front during rush hour","Empty cars at night; falling asleep during the trip"],
+    ["Times and areas","Vary routes/times; use ATMs inside banks/malls, during daytime","Microcentro, Constitución, Once and transit terminals after 10pm"]
+  ],
+  entraderaNote:"North Zone: the top family concern is the 'entradera' — being assaulted while opening the gate. Scanning the surroundings and circling the block is the main defense.",
+  robTitle:"If you are robbed",
+  robSteps:["1. Do not resist, no sudden movements","2. Hand over the item — it can be replaced, a life cannot","3. Call 911, remote-lock the phone and notify the SCC"],
+  travNote:"Newmont provides its own logistics to the site and back to Buenos Aires. The weak points are at the edges: airport, hotel and residence.",
+  domTitle:"Domestic travel — to and from the site",
+  domHead:["Stage","What to do"],
+  domRows:[
+    ["Before","Confirm flight/transfer with Newmont logistics; share itinerary with family and SCC; no posts before/during"],
+    ["Luggage","Carry-on with essentials (documents, medication, charger, warm clothing); tags without company/title; copies kept separately"],
+    ["Airports","Company transfer or app only; never a ride offered aloud at the terminal"],
+    ["Perito Moreno–mine route (~60km)","Operation driver only; check-in on arrival and departure; follow camp rules"],
+    ["Weather and calendar","Strong wind and cold in Patagonia even in summer; a general strike may suspend flights; build in margin on return"],
+    ["Health","Medical restrictions require fit-to-travel authorization; insurance with air evacuation"]
+  ],
+  intlTitle:"International travel",
+  intlHead:["Stage","What to do"],
+  intlRows:[
+    ["Arrival at Ezeiza","Pre-booked transfer, app (designated pickup area) or official taxi counter; never a ride offered aloud"],
+    ["Checked luggage","Locked, no valuables; theft still occurs at Ezeiza despite controls"],
+    ["Money","Exchange only at currency houses or banks, never on the street; cards and cash kept separate"],
+    ["Documents","Passport valid beyond the trip; digital and printed copies; own embassy and destination-country contacts"],
+    ["Devices","Corporate VPN; no public Wi-Fi for banking or email; remote lock enabled"],
+    ["At destination","Check your country's travel advisory; hotel with a safe"],
+    ["Travel scams","Be wary of urgent messages demanding fees/fines; confirm via the airline's official app/site"]
+  ],
+  evNote:"During the Obelisco celebrations (2022 and 2026), clashes began late at night, as the crowd was already thinning: leaving early is the rule that most reduces exposure.",
+  evHistTitle:"Historical events (verified facts)",
+  evHist:["2022 World Cup title: ~4 million in the streets; at night, 14 detained and 21 officers injured at the Obelisco.","2026 World Cup final (loss to Spain): clashes around 11:45pm; at least 15 detained, 7 officers injured.","Independiente vs Universidad de Chile (08/20/2025): match suspended; 19 Chilean fans injured (2 critical); ~100 detained.","Stadium access control: in 2024, 16M spectators and 10.5M searched — 1 in 3 entered without a search.","Concerts: organized phone-theft crews; 12 'trapitos' detained in a single night of Coldplay's show at River.","General strikes: four under the current government; on 02/19/2026 buses, trains and pilots stopped.","Road blockades: 3,893 nationwide in 2025, the lowest since 2011; 240 in CABA."],
+  evWhatTitle:"What to do for each type of event",
+  evWhatHead:["Event","Before","During","Leaving"],
+  evWhat:[
+    ["Stadium/arena concert","Official tickets only; agree on a meeting point","Phone in front pocket/closed bag","Leave before the end or wait for the crowd to thin"],
+    ["Football","Numbered section, away from organized fan groups; avoid classic derbies","Away from visiting fans' entrances","Wait for organized groups to be released"],
+    ["Public celebrations","Decide exit location/time in advance","Stay on the edges, never in the center","Leave before midnight"],
+    ["Marches and political dates","Check the day's agenda; avoid Congress and Plaza de Mayo","Do not film police/protesters","Reschedule downtown appointments"]
+  ],
+  ruleBoxTitle:"Proposed rule for Newmont (to be confirmed)",
+  ruleBoxText:"Concerts and public celebrations allowed under the rules above; football only in numbered sections; classic derbies and international cup matches discouraged.",
+  calTitle:"Calendar within the validity period",
+  calHead:["Date","Event","Expected effect"],
+  calRows:[
+    ["12/18–20/2026","Typical dates for large marches","Downtown Buenos Aires closed in the afternoon"],
+    ["12/24–25 and 12/31–01/01","Year-end holidays","Busy airports and routes"],
+    ["January 2027","Peak summer season","Heavy traffic on Patagonian routes; full hotels"],
+    ["02/08–09/2027","Carnival holiday","Extended holiday; mass movement"],
+    ["No date set","General strike expected in December [P]","No buses, trains or commercial flights that day"]
+  ],
+  matrixNote:"Scale: Very likely/Likely/Possible/Unlikely/Rare × Low/Medium/High/Critical. Final level is qualitative judgment.",
+  matrixHead:["Risk","Likelihood","Impact","Level"],
+  matrixRows:[
+    ["Motorcycle and traffic robbery","Very likely","Medium to high","High"],
+    ["Driving alone","Likely","Medium","High"],
+    ["'Cinderella' scam/dating apps","Possible","High","Medium"],
+    ["Hotel phase","Possible","Medium","Medium"],
+    ["Concerts, football and celebrations","Possible","Medium to high","Medium"],
+    ["Residence and domestic staff","Unlikely","High if children present","Medium"],
+    ["Protests in Buenos Aires","Very likely","Low to medium","Medium"],
+    ["Kidnapping for ransom","Rare","Critical","Medium"],
+    ["Health and access to care","Possible","High","Medium"]
+  ],
+  matrixNote2:"Correction applied: 'driving alone' set to 'Likely' (not 'very likely'); 'kidnapping for ransom' shown with 'Critical' impact.",
+  moradiaTitle:"General housing criteria",
+  moradia:["Busy street, with a doorman or access control; away from informal settlements.","Garage with direct access or a fast gate, so no one waits on the sidewalk.","Routes to school/office without long low-visibility stretches; a known alternate route.","In the Province and other cities, use the local crime rate, never CABA's."],
+  hotelTitle:"Hotel phase", hotel:["Valuables in the safe.","Do not share company, title or routine with reception.","Room above ground floor when possible.","Accredited transport only."],
+  resTitle:"Residence", res:["Newmont's risk assessment is the primary control; the housing criteria can support it.","Domestic staff and drivers vetted per Argentine law, with formal consent.","Until the residence is approved, the expatriate stays in a hotel."],
+  schoolTitle:"School", school:["Pick-up by code and by a second authorized adult.","The school does not need to know the parents' job title."],
+  recUrgTitle:"Immediate (first days)",
+  recUrg:["Day-one kit: SCC and expatriate security contacts; reference embassy; family code word; hotel and driving rules; delivered on arrival.","Everyone knows where their embassy/consulate is and has saved the emergency phone number.","Driving rules: doors locked, windows closed, phone out of hand at lights, distance from the car ahead, do not stop if something hits the windshield."],
+  recShortTitle:"Short term (30 days)",
+  recShortTxt:null,
+  recShort:["Driver's license: foreign residents exchange their home-country license for an Argentine one; rules vary by city/province.","Mass-event rule: concerts/celebrations allowed under protocol; football only numbered sections; derbies discouraged (to be confirmed).","Suggested training order: CABA/North Zone crime → safe mobility → travel → events → then hotel phase, fake kidnapping and payment fraud.","Follow the strike/march calendar (Section 5) and build in travel margin for 12/18–20 and holidays.","Insurance with medical coverage and air evacuation for employees and dependents."],
+  recMedTitle:"Medium term (90 days)",
+  recMed:["Dual confirmation for any vendor bank account change; no payment approval via personal messaging.","Mobile Device Management (MDM) for anyone traveling to the site or approving payments.","Internal alert against fake job offers and fake vendors using Newmont's name.","No informal 'intelligence' on union leaders/authorities; no armed private security in public without a provincial license."],
+  callTitle:"Who to call first",
+  callSteps:["Life at risk → 911 first, then SCC","No immediate risk → SCC first"],
+  incHead:["Situation","1st step","2nd step"],
+  incRows:[
+    ["Robbery in progress","Hand over the item; do not chase","911; remote lock; notify the SCC"],
+    ["Suspected drink spiking","Do not stay alone; 911 and hospital","Do not sign anything; do not pay a 'settlement'"],
+    ["Fake kidnapping call","Hang up; call the saved number; use the code word","Real victim: 911. No victim: SCC. Never pay"],
+    ["Crowd turns violent","Move to the edges, away from police lines","Exit via the agreed route; regroup at the meeting point"],
+    ["Accident on Perito Moreno–mine route","Radio/base, SCC and 911","Insurance and evacuation"],
+    ["Protest or blockade","Detour; never cross a police line","Reschedule"],
+    ["Lost passport","Embassy/consulate; police report","Use already-separated digital copies"],
+    ["National emergency","Stay in a safe location; notify the SCC","Follow embassy and company guidance"]
+  ],
+  contTitle:"Contacts",
+  cont:[["SCC — Security Control Center (24h)","+54 9 11 6924-5929"],["Expatriate and visitor security","+54 9 11 2679-7298"],["Police","911 / 101"],["Fire department","100"],["Medical emergency","107 [P]"],["Reference embassy/consulate","Per person"]],
+  famTitle:"Message for families",
+  famText:"Buenos Aires has low lethal violence by regional standards, but fast robbery is part of daily life. This is reduced through habit, not fear. If something goes off-script: life at risk, 911 first; otherwise, SCC first.",
+  trigTitle:"Review triggers",
+  trig:["A general strike is called, or pilots take industrial action.","An incident involving an expatriate or dependent, anywhere.","An executive or family member is cited in media or political content.","A road blockade or weather event closes access to Perito Moreno or the site.","A fire or smoke closes airports or routes used by the program.","The home country changes its travel advisory or entry rules.","New SNIC or CABA Crime Map data changes the Section 2 reference."],
+  pendTitle:"Pending items [P]",
+  pend:["Nationalities of expatriates and dependents (embassies, driver's license rules).","Newmont's policy for concerts, football and public celebrations.","911 operations in Santa Cruz and 107 coverage in the mine region.","Date of the general strike expected in December 2026."],
+  sourcesTitle:"Sources",
+  sources:["SNIC — national statistics 2025","SNIC — Buenos Aires Province report 2025","CABA Crime Map 2025","Mudafy","Infocielo","iProfesional","UFECO","UADE","La Capital","Infobae","Diario de Cuyo","Pauta","ESPN","Chequeado","Noticias NQN","Contexto Tucumán","Sir Chandler","Economis","Translayte","argentina.gob.ar","INDEC"],
+  finalNote:"This document does not replace Argentine legal advice, medical evaluation, a provincially licensed security provider, or guidance from competent authorities. Scheduled review by 03/01/2027 or immediately upon any trigger above."
+};
+
+let curLang = 'pt';
+let curPage = 0;
+
+function kpiBlock(items){
+  return `<div class="grid grid-${items.length}">${items.map(k=>`<div class="card kpi"><div class="val">${k[0]}</div><div class="lab">${k[1]}</div></div>`).join('')}</div>`;
+}
+function listBlock(items){ return `<ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul>`; }
+function tableBlock(head, rows){
+  return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+function chartBlock(items){
+  return items.map(i=>`<div class="chart-row"><div class="cl">${i[0]}</div><div class="bar-wrap"><div class="bar" style="width:${i[1]}%"></div></div><div class="cv">${i[2]}</div></div>`).join('');
+}
+function barChartSimple(items){
+  return items.map(i=>`<div class="chart-row"><div class="cl">${i[0]}</div><div class="bar-wrap"><div class="bar" style="width:${i[1]}%"></div></div><div class="cv">${i[2]}</div></div>`).join('');
+}
+
+function renderPages(d){
+  const P = [];
+  P.push(`
+  <h2 class="st">${d.tabs[0]}</h2>
+  ${kpiBlock(d.kpis)}
+  <div class="divider"></div>
+  <div class="grid grid-2">
+    <div class="card gb"><h3>${d.scopeTitle}</h3>${listBlock(d.scope)}<div class="tag">${d.scopeTag}</div></div>
+    <div class="card gb"><h3>${d.msgTitle}</h3>${listBlock(d.msg)}</div>
+  </div>
+  <div class="note">${d.legendNote}</div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[1]}</h2>
+  ${kpiBlock(d.natKpis)}
+  <div class="divider"></div>
+  <h3>${d.crimeChartTitle}</h3>
+  ${chartBlock(d.crimeChart)}
+  <div class="note">${d.crimeNote}</div>
+  <div class="divider"></div>
+  <h3>${d.muniTitle}</h3>
+  ${tableBlock(d.muniHead, d.muniRows)}
+  <div class="note">${d.muniNote}</div>
+  <div class="divider"></div>
+  <h3>${d.bairroTitle}</h3>
+  ${barChartSimple(d.bairros)}
+  <div class="note">${d.bairroNote}</div>
+  <div class="divider"></div>
+  <div class="grid grid-2">
+    <div class="card gb"><h3>${d.seqTitle}</h3>${listBlock(d.seq)}</div>
+    <div class="card gb"><h3>${d.ecoTitle}</h3>${listBlock(d.eco)}</div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[2]}</h2>
+  <div class="note" style="margin-top:0;">${d.mobNote}</div>
+  ${tableBlock(d.mobHead, d.mobRows)}
+  <div class="note">${d.entraderaNote}</div>
+  <div class="divider"></div>
+  <div class="card gb"><h3>${d.robTitle}</h3>
+  <div class="flow">${d.robSteps.map((s,i)=>i<d.robSteps.length-1?`<div class="step">${s}</div><div class="arrow">→</div>`:`<div class="step">${s}</div>`).join('')}</div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[3]}</h2>
+  <div class="note" style="margin-top:0;">${d.travNote}</div>
+  <div class="grid grid-2">
+  <div class="card gb"><h3>${d.domTitle}</h3>${tableBlock(d.domHead, d.domRows)}</div>
+  <div class="card gb"><h3>${d.intlTitle}</h3>${tableBlock(d.intlHead, d.intlRows)}</div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[4]}</h2>
+  <div class="note" style="margin-top:0;">${d.evNote}</div>
+  <div class="grid grid-2">
+  <div class="card"><h3>${d.evHistTitle}</h3>${listBlock(d.evHist)}</div>
+  <div class="card gb"><h3>${d.evWhatTitle}</h3>${tableBlock(d.evWhatHead, d.evWhat)}</div>
+  </div>
+  <div class="divider"></div>
+  <div class="card gb"><h3>${d.ruleBoxTitle}</h3><p style="font-size:.85rem;">${d.ruleBoxText}</p></div>
+  <div class="divider"></div>
+  <h3>${d.calTitle}</h3>
+  ${tableBlock(d.calHead, d.calRows)}`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[5]}</h2>
+  <div class="note" style="margin-top:0;">${d.matrixNote}</div>
+  ${tableBlock(d.matrixHead, d.matrixRows.map(r=>{
+    const lvl = r[3];
+    const cls = (lvl.toLowerCase().includes('alt')||lvl.toLowerCase().includes('high'))?'b-high':'b-med';
+    return [r[0],r[1],r[2],`<span class="badge ${cls}">${lvl}</span>`];
+  }))}
+  <div class="note">${d.matrixNote2}</div>
+  <div class="divider"></div>
+  <h3>${d.moradiaTitle}</h3>
+  ${listBlock(d.moradia)}`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[6]}</h2>
+  <div class="grid grid-3">
+  <div class="card gb"><h3>${d.hotelTitle}</h3>${listBlock(d.hotel)}</div>
+  <div class="card gb"><h3>${d.resTitle}</h3>${listBlock(d.res)}</div>
+  <div class="card gb"><h3>${d.schoolTitle}</h3>${listBlock(d.school)}</div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[7]}</h2>
+  <div class="grid grid-3">
+  <div class="card prio-u"><h3>${d.recUrgTitle}</h3>${listBlock(d.recUrg)}</div>
+  <div class="card prio-s"><h3>${d.recShortTitle}</h3>${listBlock(d.recShort)}</div>
+  <div class="card prio-m"><h3>${d.recMedTitle}</h3>${listBlock(d.recMed)}</div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[8]}</h2>
+  <div class="card gb"><h3>${d.callTitle}</h3>
+  <div class="flow">
+  <div class="step" style="border-color:var(--red);color:var(--red);">${d.callSteps[0]}</div>
+  <div class="step">${d.callSteps[1]}</div>
+  </div></div>
+  <div class="divider"></div>
+  ${tableBlock(d.incHead, d.incRows)}
+  <div class="divider"></div>
+  <div class="grid grid-2">
+  <div class="card"><h3>${d.contTitle}</h3>${tableBlock(['',''], d.cont)}</div>
+  <div class="card gb"><h3>${d.famTitle}</h3><p style="font-size:.85rem;">${d.famText}</p></div>
+  </div>`);
+
+  P.push(`
+  <h2 class="st">${d.tabs[9]}</h2>
+  <div class="grid grid-2">
+  <div class="card gb toggle-box open" onclick="this.classList.toggle('open')">
+  <div class="toggle-head"><h3 style="margin:0;">${d.trigTitle}</h3><span class="toggle-arrow">▸</span></div>
+  <div class="toggle-body">${listBlock(d.trig)}</div></div>
+  <div class="card gb toggle-box" onclick="this.classList.toggle('open')">
+  <div class="toggle-head"><h3 style="margin:0;">${d.pendTitle}</h3><span class="toggle-arrow">▸</span></div>
+  <div class="toggle-body">${listBlock(d.pend)}</div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="card"><h3>${d.sourcesTitle}</h3>
+  <div>${d.sources.map(s=>`<span class="tag">${s}</span>`).join('')}</div></div>
+  <div class="note">${d.finalNote}</div>`);
+
+  return P;
+}
+
+function render(){
+  const d = L[curLang];
+  document.getElementById('hTitle').textContent = d.title;
+  document.getElementById('hSub').textContent = d.sub;
+  document.getElementById('footTxt').textContent = d.foot;
+
+  const langBar = document.getElementById('langBar');
+  langBar.innerHTML = '';
+  [['pt','PT'],['es','ES'],['en','EN']].forEach(([code,label])=>{
+    const b = document.createElement('button');
+    b.textContent = label;
+    if(code===curLang) b.classList.add('active');
+    b.onclick = ()=>{ curLang = code; curPage = 0; render(); };
+    langBar.appendChild(b);
+  });
+
+  const navEl = document.getElementById('navTabs');
+  navEl.innerHTML = '';
+  const pages = renderPages(d);
+  const mainEl = document.getElementById('mainContent');
+  mainEl.innerHTML = '';
+
+  d.tabs.forEach((t,i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = t;
+    if(i===curPage) btn.classList.add('active');
+    btn.onclick = ()=>{
+      curPage = i;
+      document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('page'+i).classList.add('active');
+    };
+    navEl.appendChild(btn);
+    const div = document.createElement('div');
+    div.className = 'page' + (i===curPage?' active':'');
+    div.id = 'page'+i;
+    div.innerHTML = pages[i];
+    mainEl.appendChild(div);
+  });
+}
+render();
+</script>
+</body>
+</html>
